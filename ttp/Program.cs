@@ -9,22 +9,9 @@ string serverIP = "10.0.2.20";
 int ttpPort = 5000;
 int serverPort = 6000;
 
- //test
+
 _ = StartListener(ttpPort);
 
-Console.WriteLine("Test communication...");
-int counter = 1;
-
-while (true)
-{
-    await Task.Delay(3000);
-
-    string msg = $"Test message number: {counter}";
-    await SendMessage(serverIP, serverPort, msg);
-
-    counter++;
-}
-//test
 
 
 async Task StartListener(int port)
