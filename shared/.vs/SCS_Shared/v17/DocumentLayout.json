@@ -1,13 +1,13 @@
 {
   "Version": 1,
-  "WorkspaceRootPath": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\SCS_Shared\\",
+  "WorkspaceRootPath": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\shared\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{0FD892B7-7EA5-4167-95B1-BBE35D7868C6}|SCS_Shared.csproj|d:\\bsk\\scs\\scs_th1112_mruk_grzonka\\scs_shared\\networkhelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{0FD892B7-7EA5-4167-95B1-BBE35D7868C6}|SCS_Shared.csproj|d:\\bsk\\scs\\scs_th1112_mruk_grzonka\\shared\\networkhelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{0FD892B7-7EA5-4167-95B1-BBE35D7868C6}|SCS_Shared.csproj|solutionrelative:networkhelper.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{0FD892B7-7EA5-4167-95B1-BBE35D7868C6}|SCS_Shared.csproj|d:\\bsk\\scs\\scs_th1112_mruk_grzonka\\scs_shared\\config.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{0FD892B7-7EA5-4167-95B1-BBE35D7868C6}|SCS_Shared.csproj|d:\\bsk\\scs\\scs_th1112_mruk_grzonka\\shared\\config.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{0FD892B7-7EA5-4167-95B1-BBE35D7868C6}|SCS_Shared.csproj|solutionrelative:config.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
@@ -24,22 +24,21 @@
               "$type": "Document",
               "DocumentIndex": 1,
               "Title": "Config.cs",
-              "DocumentMoniker": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\SCS_Shared\\Config.cs",
+              "DocumentMoniker": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\shared\\Config.cs",
               "RelativeDocumentMoniker": "Config.cs",
-              "ToolTip": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\SCS_Shared\\Config.cs",
+              "ToolTip": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\shared\\Config.cs",
               "RelativeToolTip": "Config.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-03-04T21:05:14.429Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-03-04T21:05:14.429Z"
             },
             {
               "$type": "Document",
               "DocumentIndex": 0,
               "Title": "NetworkHelper.cs",
-              "DocumentMoniker": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\SCS_Shared\\NetworkHelper.cs",
+              "DocumentMoniker": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\shared\\NetworkHelper.cs",
               "RelativeDocumentMoniker": "NetworkHelper.cs",
-              "ToolTip": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\SCS_Shared\\NetworkHelper.cs",
+              "ToolTip": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\shared\\NetworkHelper.cs",
               "RelativeToolTip": "NetworkHelper.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAABLAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
