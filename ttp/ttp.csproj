@@ -8,7 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SCS_Shared\SCS_Shared.csproj" />
+    <ProjectReference Include="..\shared\SCS_Shared.csproj" />
   </ItemGroup>
 
 </Project>
