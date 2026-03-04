@@ -1,9 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.12.35527.113 d17.12
+VisualStudioVersion = 17.12.35527.113
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ttp", "ttp.csproj", "{40196B7F-7640-4ED7-B813-EF1E3B5A6C69}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Elementy rozwiązania", "Elementy rozwiązania", "{0C5D8F42-C1E4-4686-A19C-4B43CCFFA00A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SCS_Shared", "..\SCS_Shared\SCS_Shared.csproj", "{178B4757-AD1A-40FB-9303-F8B1DAC17ABB}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +19,10 @@ Global
 		{40196B7F-7640-4ED7-B813-EF1E3B5A6C69}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{40196B7F-7640-4ED7-B813-EF1E3B5A6C69}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{40196B7F-7640-4ED7-B813-EF1E3B5A6C69}.Release|Any CPU.Build.0 = Release|Any CPU
+		{178B4757-AD1A-40FB-9303-F8B1DAC17ABB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{178B4757-AD1A-40FB-9303-F8B1DAC17ABB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{178B4757-AD1A-40FB-9303-F8B1DAC17ABB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{178B4757-AD1A-40FB-9303-F8B1DAC17ABB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

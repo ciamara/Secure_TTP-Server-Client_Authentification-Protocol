@@ -7,4 +7,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\SCS_Shared\SCS_Shared.csproj" />
+  </ItemGroup>
+
 </Project>
