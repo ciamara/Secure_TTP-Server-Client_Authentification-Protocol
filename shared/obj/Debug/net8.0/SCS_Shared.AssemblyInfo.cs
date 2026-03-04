@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SCS_Shared")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+617d9a30ddbee00a4acb42b4aa5959ec2aa1d0a6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+35eda989115b225b13ecd74fac33e8905c8bad65")]
 [assembly: System.Reflection.AssemblyProductAttribute("SCS_Shared")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SCS_Shared")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

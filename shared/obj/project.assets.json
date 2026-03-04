@@ -14,11 +14,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\SCS_Shared\\SCS_Shared.csproj",
+      "projectUniqueName": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\shared\\SCS_Shared.csproj",
       "projectName": "SCS_Shared",
-      "projectPath": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\SCS_Shared\\SCS_Shared.csproj",
+      "projectPath": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\shared\\SCS_Shared.csproj",
       "packagesPath": "C:\\Users\\mateu\\.nuget\\packages\\",
-      "outputPath": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\SCS_Shared\\obj\\",
+      "outputPath": "D:\\BSK\\SCS\\scs_th1112_mruk_grzonka\\shared\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
