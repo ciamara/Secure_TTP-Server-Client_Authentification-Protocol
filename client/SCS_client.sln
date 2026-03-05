@@ -1,9 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36301.6 d17.14
+VisualStudioVersion = 17.14.36301.6
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SCS_client", "SCS_client.csproj", "{718C0A08-5F1D-4A99-B365-CB2B2140E44D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SCS_Shared", "..\shared\SCS_Shared.csproj", "{559A10FE-B19B-5977-E9ED-F68B381A3C33}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +17,10 @@ Global
 		{718C0A08-5F1D-4A99-B365-CB2B2140E44D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{718C0A08-5F1D-4A99-B365-CB2B2140E44D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{718C0A08-5F1D-4A99-B365-CB2B2140E44D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{559A10FE-B19B-5977-E9ED-F68B381A3C33}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{559A10FE-B19B-5977-E9ED-F68B381A3C33}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{559A10FE-B19B-5977-E9ED-F68B381A3C33}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{559A10FE-B19B-5977-E9ED-F68B381A3C33}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
