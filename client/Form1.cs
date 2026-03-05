@@ -21,6 +21,8 @@ namespace SCS_client
         private RSA UserRsa;
         private string PublicRsaKey;
 
+        private string EncryptedID;
+
         public Form1()
         {
             InitializeComponent();
@@ -29,6 +31,7 @@ namespace SCS_client
             Task.Run(() => StartListener(Config.ServerPort, "Server"));
         }
 
+        // listeners for messages from server/ttp
         private async Task StartListener(int port, string sender)
         {
             try
@@ -50,14 +53,24 @@ namespace SCS_client
                             string receivedMessage = Encoding.UTF8.GetString(buffer, 0, receivedBytes);
                             Log($"Received: {receivedMessage} from {sender}");
 
-                            if(receivedMessage == "public_key")
+                            switch (receivedMessage)
                             {
-                                GenerateAndEncryptID();
-                                GenerateRSAKeys();
-                                NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, PublicRsaKey);
-                            }
-                            if(receivedMessage == "certificate")
-                            {
+                                case "public_key":
+
+                                    GenerateAndEncryptID();
+                                    GenerateRSAKeys();
+                                    NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, EncryptedID);
+                                    NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, PublicRsaKey);
+                                    break;
+
+                                case "certificate":
+
+                                    break;
+
+                                case "auth_successful":
+
+                                    UpdateAuthStatus(true);
+                                    break;
 
                             }
                         }
@@ -69,12 +82,13 @@ namespace SCS_client
             }
         }
 
+        // generating and encrypting client ID
         public void GenerateAndEncryptID()
         {
 
         }
 
-        // function that generates the RSA key pair
+        // generating RSA key pair
         public void GenerateRSAKeys()
         {
             try
@@ -93,6 +107,7 @@ namespace SCS_client
             }
         }
 
+        // indicator of chosen page (liked/all recipes)
         private void MoveIndicator(Control btn)
         {
             navPanel.Top = btn.Top;
@@ -112,10 +127,13 @@ namespace SCS_client
         private void LoginBtn_Click(object sender, EventArgs e)
         {
             Log("Initiating login & registration to the ttp.");
-            NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, "send_key");
+
+            // initiaing ttp registration
+            NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, "start_registration");
 
         }
 
+        // updating padlock icon ( if authenticated successfully)
         private void UpdateAuthStatus(bool isAuthenticated)
         {
             if (isAuthenticated)
@@ -128,6 +146,7 @@ namespace SCS_client
             }
         }
 
+        // logging in the application main window
         private void Log(String message)
         {
             if (LogBox.InvokeRequired)
@@ -141,13 +160,13 @@ namespace SCS_client
 
         private void AuthenticationBtn_Click(object sender, EventArgs e)
         {
-            Log("Starting Authentification.");
+            //Log("Starting Authentification.");
 
-            NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, "Hello! <3333");
+            //NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, "Hello! <3333");
 
-            UpdateAuthStatus(true);
+            //UpdateAuthStatus(true);
 
-            Log("Authentification completed successfully.");
+            //Log("Authentification completed successfully.");
 
         }
     }
