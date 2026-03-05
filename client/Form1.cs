@@ -1,29 +1,32 @@
 ﻿using Microsoft.VisualBasic.Logging;
+using System;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
-using System;
+using System.Windows.Forms;
+
+using SCS_Shared;
 
 namespace SCS_client
 {
     public partial class Form1 : Form
     {
 
-        private const string TTPAddress = "127.0.0.1";
-        private const int TTPPort = 5000;
-        private const int ServerPort = 6000;
-
         private List<Recipe> allRecipes = new List<Recipe>();
         private List<int> heartedIds = new List<int>();
+
+        private RSA UserRsa;
+        private string PublicRsaKey;
+
         public Form1()
         {
             InitializeComponent();
 
-            Task.Run(() => StartListener(TTPPort, "TTP"));
-            Task.Run(() => StartListener(ServerPort, "Server"));
+            Task.Run(() => StartListener(Config.TtpPort, "TTP"));
+            Task.Run(() => StartListener(Config.ServerPort, "Server"));
         }
 
         private async Task StartListener(int port, string sender)
@@ -46,6 +49,17 @@ namespace SCS_client
                         {
                             string receivedMessage = Encoding.UTF8.GetString(buffer, 0, receivedBytes);
                             Log($"Received: {receivedMessage} from {sender}");
+
+                            if(receivedMessage == "public_key")
+                            {
+                                GenerateAndEncryptID();
+                                GenerateRSAKeys();
+                                NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, PublicRsaKey);
+                            }
+                            if(receivedMessage == "certificate")
+                            {
+
+                            }
                         }
                     }
                 }
@@ -55,27 +69,27 @@ namespace SCS_client
             }
         }
 
-        public void SendToTTP(string message)
+        public void GenerateAndEncryptID()
+        {
+
+        }
+
+        // function that generates the RSA key pair
+        public void GenerateRSAKeys()
         {
             try
             {
-                using (TcpClient client = new TcpClient(TTPAddress, TTPPort))
-                using (NetworkStream stream = client.GetStream())
-                {
-                    Log($"Connecting to TTP at {TTPAddress}:{TTPPort}...");
+                // 4096-bit 
+                UserRsa = RSA.Create(4096);
 
-                    byte[] dataToSend = Encoding.UTF8.GetBytes(message);
+                byte[] publicKeyBytes = UserRsa.ExportSubjectPublicKeyInfo();
+                PublicRsaKey = Convert.ToBase64String(publicKeyBytes);
 
-                    stream.Write(dataToSend, 0, dataToSend.Length);
-
-                    Log($"Sent: '{message}' ({dataToSend.Length} bytes)");
-
-                    Log("Message sent successfully.");
-                }
+                Log("Generated RSA 4096-bit key pair.");
             }
             catch (Exception ex)
             {
-                Log($"Error communicating with TTP: {ex.Message}");
+                Log($"Error generating RSA keys: {ex.Message}");
             }
         }
 
@@ -97,14 +111,8 @@ namespace SCS_client
 
         private void LoginBtn_Click(object sender, EventArgs e)
         {
-            //if (userRsa == null)
-            //{
-            //    Log("User not authenticated.");
-            //}
-            //else
-            //{
-            //    Log("Login initialized...");
-            //}
+            Log("Initiating login & registration to the ttp.");
+            NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, "send_key");
 
         }
 
@@ -135,7 +143,7 @@ namespace SCS_client
         {
             Log("Starting Authentification.");
 
-            SendToTTP("Hello! <3333");
+            NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, "Hello! <3333");
 
             UpdateAuthStatus(true);
 
