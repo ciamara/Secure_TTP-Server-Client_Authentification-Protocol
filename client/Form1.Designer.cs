@@ -34,12 +34,11 @@
             label1 = new Label();
             label2 = new Label();
             LogBox = new RichTextBox();
-            textBox1 = new TextBox();
+            usernameBox = new TextBox();
             flowLayoutPanel1 = new FlowLayoutPanel();
             AllRecipesBtn = new Button();
             LikedRecipesBtn = new Button();
             navPanel = new Panel();
-            AuthenticationBtn = new Button();
             LockIcon = new PictureBox();
             ((System.ComponentModel.ISupportInitialize)LockIcon).BeginInit();
             SuspendLayout();
@@ -111,18 +110,18 @@
             LogBox.TabIndex = 5;
             LogBox.Text = "";
             // 
-            // textBox1
+            // usernameBox
             // 
-            textBox1.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            textBox1.BackColor = Color.BlanchedAlmond;
-            textBox1.BorderStyle = BorderStyle.None;
-            textBox1.Font = new Font("Verdana", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            textBox1.ForeColor = Color.DarkGoldenrod;
-            textBox1.Location = new Point(970, 12);
-            textBox1.Name = "textBox1";
-            textBox1.Size = new Size(200, 25);
-            textBox1.TabIndex = 1;
-            textBox1.TextAlign = HorizontalAlignment.Center;
+            usernameBox.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            usernameBox.BackColor = Color.BlanchedAlmond;
+            usernameBox.BorderStyle = BorderStyle.None;
+            usernameBox.Font = new Font("Verdana", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            usernameBox.ForeColor = Color.DarkGoldenrod;
+            usernameBox.Location = new Point(970, 12);
+            usernameBox.Name = "usernameBox";
+            usernameBox.Size = new Size(200, 25);
+            usernameBox.TabIndex = 1;
+            usernameBox.TextAlign = HorizontalAlignment.Center;
             // 
             // flowLayoutPanel1
             // 
@@ -171,29 +170,13 @@
             navPanel.Size = new Size(14, 29);
             navPanel.TabIndex = 9;
             // 
-            // AuthenticationBtn
-            // 
-            AuthenticationBtn.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-            AuthenticationBtn.BackColor = Color.BlanchedAlmond;
-            AuthenticationBtn.FlatAppearance.BorderSize = 0;
-            AuthenticationBtn.FlatStyle = FlatStyle.Flat;
-            AuthenticationBtn.Font = new Font("Verdana", 10.2F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            AuthenticationBtn.ForeColor = Color.DarkGoldenrod;
-            AuthenticationBtn.Location = new Point(1012, 641);
-            AuthenticationBtn.Name = "AuthenticationBtn";
-            AuthenticationBtn.Size = new Size(158, 33);
-            AuthenticationBtn.TabIndex = 10;
-            AuthenticationBtn.Text = "Authenticate";
-            AuthenticationBtn.UseVisualStyleBackColor = false;
-            AuthenticationBtn.Click += AuthenticationBtn_Click;
-            // 
             // LockIcon
             // 
             LockIcon.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             LockIcon.BackColor = Color.Transparent;
             LockIcon.Image = (Image)resources.GetObject("LockIcon.Image");
             LockIcon.InitialImage = null;
-            LockIcon.Location = new Point(985, 647);
+            LockIcon.Location = new Point(879, 12);
             LockIcon.Name = "LockIcon";
             LockIcon.Size = new Size(20, 20);
             LockIcon.SizeMode = PictureBoxSizeMode.Zoom;
@@ -207,12 +190,11 @@
             BackColor = SystemColors.Info;
             ClientSize = new Size(1182, 753);
             Controls.Add(LockIcon);
-            Controls.Add(AuthenticationBtn);
             Controls.Add(navPanel);
             Controls.Add(LikedRecipesBtn);
             Controls.Add(AllRecipesBtn);
             Controls.Add(flowLayoutPanel1);
-            Controls.Add(textBox1);
+            Controls.Add(usernameBox);
             Controls.Add(LogBox);
             Controls.Add(label2);
             Controls.Add(label1);
@@ -233,12 +215,11 @@
         private Label label1;
         private Label label2;
         private RichTextBox LogBox;
-        private TextBox textBox1;
+        private TextBox usernameBox;
         private FlowLayoutPanel flowLayoutPanel1;
         private Button AllRecipesBtn;
         private Button LikedRecipesBtn;
         private Panel navPanel;
-        private Button AuthenticationBtn;
         private PictureBox LockIcon;
     }
 }

@@ -21,7 +21,13 @@ namespace SCS_client
         private RSA UserRsa;
         private string PublicRsaKey;
 
-        private string EncryptedID;
+        private string TTPPublicKeyBase64 = "";
+
+        string encryptedIDBase64;
+
+        private string username;
+
+        private string certificateBase64;
 
         public Form1()
         {
@@ -56,27 +62,24 @@ namespace SCS_client
                             switch (receivedMessage)
                             {
                                 case "public_key":
-
+                                    TTPPublicKeyBase64 = receivedMessage;
+                                    Log("Received TTP Public Key.");
                                     GenerateAndEncryptID();
                                     GenerateRSAKeys();
-                                    NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, EncryptedID);
+                                    NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, encryptedIDBase64);
                                     NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, PublicRsaKey);
                                     break;
 
-                                case "certificate":
-
-                                    break;
-
-                                case "auth_successful":
-
+                                case "X.509_certificate":
+                                    certificateBase64 = receivedMessage;
                                     UpdateAuthStatus(true);
                                     break;
-
                             }
                         }
                     }
                 }
-            } catch (Exception ex)
+            }
+            catch (Exception ex)
             {
                 Log($"[Error] {sender} listener failed: {ex.Message}");
             }
@@ -85,7 +88,42 @@ namespace SCS_client
         // generating and encrypting client ID
         public void GenerateAndEncryptID()
         {
+            if (string.IsNullOrEmpty(TTPPublicKeyBase64))
+            {
+                Log("Error: TTP Public Key not available yet.");
+                return;
+            }
 
+            try
+            {
+                // generating ID using SHA256
+                string rawIdSource = Environment.MachineName + username;
+                byte[] hashBytes;
+                using (SHA256 sha256 = SHA256.Create())
+                {
+                    hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(rawIdSource));
+                }
+                string clientID = BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
+                Log($"Generated Secure ID: {clientID}");
+
+                // setting up rsa with ttp's public key
+                using (RSA ttpRsa = RSA.Create())
+                {
+                    ttpRsa.ImportSubjectPublicKeyInfo(Convert.FromBase64String(TTPPublicKeyBase64), out _);
+
+                    // encrypting ID with ttp public key
+                    byte[] idBytes = Encoding.UTF8.GetBytes(clientID);
+                    byte[] encryptedId = ttpRsa.Encrypt(idBytes, RSAEncryptionPadding.OaepSHA256);
+
+                    Log("Encrypted ID successfully.");
+
+                    encryptedIDBase64 = Convert.ToBase64String(encryptedId);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log($"Encryption error: {ex.Message}");
+            }
         }
 
         // generating RSA key pair
@@ -128,6 +166,9 @@ namespace SCS_client
         {
             Log("Initiating login & registration to the ttp.");
 
+            username = usernameBox.Text;
+            Log($"Username:{username}");
+
             // initiaing ttp registration
             NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, "start_registration");
 
@@ -156,18 +197,6 @@ namespace SCS_client
             }
 
             LogBox.AppendText($"[{DateTime.Now:HH:mm:ss}] {message}{Environment.NewLine}");
-        }
-
-        private void AuthenticationBtn_Click(object sender, EventArgs e)
-        {
-            //Log("Starting Authentification.");
-
-            //NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, "Hello! <3333");
-
-            //UpdateAuthStatus(true);
-
-            //Log("Authentification completed successfully.");
-
         }
     }
 }
