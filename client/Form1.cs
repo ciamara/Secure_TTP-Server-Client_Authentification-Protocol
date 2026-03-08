@@ -8,6 +8,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
+using System.Text.Json;
+
 using SCS_Shared;
 
 namespace SCS_client
@@ -56,22 +58,28 @@ namespace SCS_client
 
                         if (receivedBytes > 0)
                         {
-                            string receivedMessage = Encoding.UTF8.GetString(buffer, 0, receivedBytes);
-                            Log($"Received: {receivedMessage} from {sender}");
+                            string receivedJson = Encoding.UTF8.GetString(buffer, 0, receivedBytes);
+                            var baseMsg = JsonSerializer.Deserialize<BaseMessage>(receivedJson);
+                            Log($"Received: {baseMsg.MessageType} from {sender}");
 
-                            switch (receivedMessage)
+                            switch (baseMsg.MessageType)
                             {
-                                case "public_key":
-                                    TTPPublicKeyBase64 = receivedMessage;
+                                case "TtpPublicKeyResponse":
+                                    var res1 = JsonSerializer.Deserialize<TtpPublicKeyResponse>(receivedJson);
+                                    TTPPublicKeyBase64 = res1.TtpPublicKey;
                                     Log("Received TTP Public Key.");
                                     GenerateAndEncryptID();
                                     GenerateRSAKeys();
-                                    NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, encryptedIDBase64);
-                                    NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, PublicRsaKey);
+
+                                    var registrationRequest = new RegistrationRequest(EncryptedId: encryptedIDBase64, PublicKey: PublicRsaKey, sender: "client");
+                                    string jsonToSend = JsonSerializer.Serialize(registrationRequest);
+                                    await NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, jsonToSend);
+
                                     break;
 
-                                case "X.509_certificate":
-                                    certificateBase64 = receivedMessage;
+                                case "RegistrationResponse":
+                                    var res2 = JsonSerializer.Deserialize<RegistrationResponse>(receivedJson);
+                                    certificateBase64 = res2.Certificate;
                                     UpdateAuthStatus(true);
                                     break;
                             }
@@ -169,8 +177,10 @@ namespace SCS_client
             username = usernameBox.Text;
             Log($"Username:{username}");
 
+            var publicKeyRequest = new TtpPublicKeyRequest();
+            string jsonToSend = JsonSerializer.Serialize(publicKeyRequest);
             // initiaing ttp registration
-            NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, "start_registration");
+            NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, jsonToSend);
 
         }
 

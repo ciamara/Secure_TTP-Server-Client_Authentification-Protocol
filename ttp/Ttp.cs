@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using System.Text.Json;
 
 namespace ttp
 {
@@ -36,10 +37,10 @@ namespace ttp
         {
             try
             {
-                Console.WriteLine($"Starting TTP...");
+                Log($"Starting TTP...");
                 TcpListener listener = new TcpListener(IPAddress.Any, port);
                 listener.Start();
-                Console.WriteLine($"TTP listening at port {port}");
+                Log($"TTP listening at port {port}");
 
                 while (true)
                 {
@@ -51,42 +52,53 @@ namespace ttp
 
                         if (receivedBytes > 0)
                         {
-                            string receivedMessage = Encoding.UTF8.GetString(buffer, 0, receivedBytes);
-                            Log($"Received: {receivedMessage} at port {port}");
+                            string receivedJson = Encoding.UTF8.GetString(buffer, 0, receivedBytes);
+                            var baseMsg = JsonSerializer.Deserialize<BaseMessage>(receivedJson);
 
-                            switch (receivedMessage)
+                            Log($"Received: {baseMsg} at port {port}");
+
+                            switch (baseMsg.MessageType)
                             {
                                 // client initiated login
-                                case "start_registration":
+                                case "TtpPublicKeyRequest":
                                     // initiate ttp registration
                                     // generating and sending public key to server and client
                                     GeneratePublicKey();
-                                    NetworkHelper.SendMessageAsync(Config.ClientIP, Config.TtpPort, TTPPublicKeyBase64);
-                                    NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, TTPPublicKeyBase64);
+                                    var ttpPublicKey = new TtpPublicKeyResponse(TtpPublicKey: TTPPublicKeyBase64);
+                                    string jsonToSend = JsonSerializer.Serialize(ttpPublicKey);
+                                    NetworkHelper.SendMessageAsync(Config.ClientIP, Config.TtpPort, jsonToSend);
+                                    NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend);
                                     break;
 
-                                case "encryptedIDclient":
-                                    encryptedIDclientBase64 = receivedMessage;
-                                    decryptedIDclientBase64 = DecryptID(encryptedIDclientBase64);
-                                    break;
+                                case "RegistrationRequest":
+                                    var req = JsonSerializer.Deserialize<RegistrationRequest>(receivedJson);
+                                    if (req.sender == "client")
+                                    {
+                                        encryptedIDclientBase64 = req.EncryptedId;
+                                        decryptedIDclientBase64 = DecryptID(encryptedIDclientBase64);
 
-                                case "encryptedIDserver":
-                                    encryptedIDserverBase64 = receivedMessage;
-                                    decryptedIDserverBase64 = DecryptID(encryptedIDserverBase64);
-                                    break;
+                                        publicRsaClient = req.PublicKey;
+                                        byte[] clientCertificate = IssueCertificate(publicRsaClient, decryptedIDclientBase64);
+                                        string clientCertificateBase64 = Convert.ToBase64String(clientCertificate);
 
-                                case "publicRsaKeyServer":
-                                    publicRsaServer = receivedMessage;
-                                    byte[] serverCertificate = IssueCertificate(publicRsaServer, decryptedIDserverBase64);
-                                    string serverCertificateBase64 = Convert.ToBase64String(serverCertificate);
-                                    NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, serverCertificateBase64);
-                                    break;
+                                        var registrationResponse = new RegistrationResponse(IsSuccess: true, Certificate: clientCertificateBase64);
+                                        string jsonToSend1 = JsonSerializer.Serialize(registrationResponse);
+                                        NetworkHelper.SendMessageAsync(Config.ClientIP, Config.TtpPort, jsonToSend1);
 
-                                case "publicRsaKeyClient":
-                                    publicRsaClient = receivedMessage;
-                                    byte[] clientCertificate = IssueCertificate(publicRsaClient, decryptedIDclientBase64);
-                                    string clientCertificateBase64 = Convert.ToBase64String(clientCertificate);
-                                    NetworkHelper.SendMessageAsync(Config.ClientIP, Config.TtpPort, clientCertificateBase64);
+                                    }
+                                    if (req.sender == "server")
+                                    {
+                                        encryptedIDserverBase64 = req.EncryptedId;
+                                        decryptedIDserverBase64 = DecryptID(encryptedIDserverBase64);
+
+                                        publicRsaServer = req.PublicKey;
+                                        byte[] serverCertificate = IssueCertificate(publicRsaServer, decryptedIDserverBase64);
+                                        string serverCertificateBase64 = Convert.ToBase64String(serverCertificate);
+
+                                        var registrationResponse = new RegistrationResponse(IsSuccess: true, Certificate: serverCertificateBase64);
+                                        string jsonToSend1 = JsonSerializer.Serialize(registrationResponse);
+                                        NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend1);
+                                    }             
                                     break;
                             }
                         }

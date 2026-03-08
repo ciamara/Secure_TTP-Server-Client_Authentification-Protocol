@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 
 namespace server
 {
@@ -47,22 +48,28 @@ namespace server
 
                         if (receivedBytes > 0)
                         {
-                            string receivedMessage = Encoding.UTF8.GetString(buffer, 0, receivedBytes);
-                            Log($"Received: {receivedMessage} at port {port}");
+                            string receivedJson = Encoding.UTF8.GetString(buffer, 0, receivedBytes);
+                            var baseMsg = JsonSerializer.Deserialize<BaseMessage>(receivedJson);
+                            Log($"Received: {baseMsg.MessageType} at port {port}");
 
-                            switch (receivedMessage)
+                            switch (baseMsg.MessageType)
                             {
-                                case "public_key":
-                                    TTPPublicKeyBase64 = receivedMessage;
+                                case "TtpPublicKeyResponse":
+                                    var res1 = JsonSerializer.Deserialize<TtpPublicKeyResponse>(receivedJson);
+                                    TTPPublicKeyBase64 = res1.TtpPublicKey;
                                     Log("Received TTP Public Key.");
                                     GenerateAndEncryptID();
                                     GenerateRSAKeys();
-                                    NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, encryptedIDBase64);
-                                    NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, PublicRsaKey);
+
+                                    var registrationRequest = new RegistrationRequest(EncryptedId: encryptedIDBase64, PublicKey: PublicRsaKey, sender: "server");
+                                    string jsonToSend = JsonSerializer.Serialize(registrationRequest);
+                                    await NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, jsonToSend);
+
                                     break;
 
-                                case "X.509_certificate":
-                                    certificateBase64 = receivedMessage;
+                                case "RegistrationResponse":
+                                    var res2 = JsonSerializer.Deserialize<RegistrationResponse>(receivedJson);
+                                    certificateBase64 = res2.Certificate;
                                     break;
                             }
                         }
