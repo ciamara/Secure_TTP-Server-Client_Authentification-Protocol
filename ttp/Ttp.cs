@@ -47,7 +47,7 @@ namespace ttp
                     using (TcpClient client = await listener.AcceptTcpClientAsync())
                     using (NetworkStream stream = client.GetStream())
                     {
-                        byte[] buffer = new byte[2048];
+                        byte[] buffer = new byte[4096];
                         int receivedBytes = await stream.ReadAsync(buffer, 0, buffer.Length);
 
                         if (receivedBytes > 0)
@@ -99,6 +99,83 @@ namespace ttp
                                         string jsonToSend1 = JsonSerializer.Serialize(registrationResponse);
                                         NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend1);
                                     }             
+                                    break;
+                                case ("ServerAuthRequest"):
+                                    var req2 = JsonSerializer.Deserialize<ServerAuthRequest>(receivedJson);
+                                    var req2serverCertificate = req2.ServerCertificate;
+
+                                    string decryptedServerId = DecryptID(req2.EncryptedServerId);
+
+                                    if (decryptedServerId == decryptedIDserverBase64)
+                                    {
+                                        bool serverValid = VerifyCertificate(req2.ServerCertificate, decryptedServerId, publicRsaServer);
+                                        if (serverValid) {
+                                            Log("Server authorized successfully");
+                                            var serverAuthSuccess = new ServerAuthSuccess("Server authorized");
+                                            string jsonToSend2 = JsonSerializer.Serialize(serverAuthSuccess);
+                                            await NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend2);
+
+                                            var userAuthChallenge = new UserAuthChallenge("Client information needed for authorization");
+                                            string jsonToSend3 = JsonSerializer.Serialize(userAuthChallenge);
+                                            await NetworkHelper.SendMessageAsync(Config.ClientIP, Config.TtpPort, jsonToSend3);
+                                        }
+                                    }
+                                    else
+                                    {
+                                        Log("[ERROR] Auth failed, unregistered server or client ID");
+                                    }
+                                    break;
+                                case ("UserAuthResponse"):
+                                    var res1 = JsonSerializer.Deserialize<UserAuthResponse>(receivedJson);
+
+                                    string decryptedClientId = DecryptID(res1.EncryptedId);
+
+                                    if (decryptedClientId == decryptedIDclientBase64)
+                                    {
+                                        bool userValid = VerifyCertificate(res1.EncryptedCert, decryptedClientId, publicRsaClient);
+                                        if (userValid)
+                                        {
+                                            Log("Client authorized successfully");
+
+                                            byte[] aesKey;
+                                            byte[] aesIv;
+
+                                            using (Aes aes = Aes.Create())
+                                            {
+                                                aes.KeySize = 256;
+                                                aes.GenerateKey();
+                                                aes.GenerateIV();
+
+                                                aesKey = aes.Key;
+                                                aesIv = aes.IV;
+                                            }
+
+                                            Log("AES-256 Session Key and IV generated.");
+
+                                            // Sending Encrypted AES Key and IV to Server
+                                            string serverEncryptedAesKey = EncryptWithPublicKey(aesKey, publicRsaServer);
+                                            string serverEncryptedAesIv = EncryptWithPublicKey(aesIv, publicRsaServer);
+
+                                            var serverSessionKeyMsg = new SessionKeyDistribution(serverEncryptedAesKey, serverEncryptedAesIv, "Handshake Success");
+                                            string jsonToSend4 = JsonSerializer.Serialize(serverSessionKeyMsg);
+                                            await NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend4);
+                                            Log("Session key distributed to Server");
+
+
+                                            // Sending Encrypted AES Key and IV to Client
+                                            string clientEncryptedAesKey = EncryptWithPublicKey(aesKey, publicRsaServer);
+                                            string clientEncryptedAesIv = EncryptWithPublicKey(aesIv, publicRsaServer);
+
+                                            var clientSessionKeyMsg = new SessionKeyDistribution(clientEncryptedAesKey, clientEncryptedAesIv, "Handshake Success");
+                                            string jsonToSend5 = JsonSerializer.Serialize(clientSessionKeyMsg);
+                                            await NetworkHelper.SendMessageAsync(Config.ClientIP, Config.TtpPort, jsonToSend5);
+                                            Log("Session key distributed to Client");
+
+                                        }
+                                    }
+                                    break;
+                                default:
+                                    Log($"Unknown MessageType={baseMsg.MessageType}");
                                     break;
                             }
                         }
@@ -195,7 +272,7 @@ namespace ttp
                 // decrypting using ttp's private key
                 byte[] decryptedBytes = TTPRsa.Decrypt(encryptedBytes, RSAEncryptionPadding.OaepSHA256);
 
-                // 3. Convert bytes back to the UTF8 string (the hashed ID)
+                // convert bytes back to the UTF8 string (the hashed ID)
                 string decryptedID = Encoding.UTF8.GetString(decryptedBytes);
 
                 Log($"Successfully decrypted ID: {decryptedID}");
@@ -209,6 +286,58 @@ namespace ttp
             catch (Exception ex)
             {
                 Log($"General error during ID decryption: {ex.Message}");
+                return null;
+            }
+        }
+
+        public bool VerifyCertificate(string certificateBase64, string expectedId, string expectedPublicKeyBase64) {
+            try
+            {
+                byte[] certBytes = Convert.FromBase64String(certificateBase64);
+                using (X509Certificate2 cert = new X509Certificate2(certBytes))
+                {
+                    bool isSubjectValid = cert.Subject == $"CN={expectedId}";
+
+                    using (RSA certRsa = cert.GetRSAPublicKey())
+                    {
+                        string certPublicKeyBase64 = Convert.ToBase64String(certRsa.ExportSubjectPublicKeyInfo());
+                        bool isKeyValid = (certPublicKeyBase64 == expectedPublicKeyBase64);
+
+                        if (isSubjectValid && isKeyValid)
+                        {
+                            Log($"Success: Certificate for {expectedId} is valid.");
+                            return true;
+                        }
+                        else
+                        {
+                            Log($"[ERROR] Certificate validation failed for {expectedId}. Subject Match: {isSubjectValid}, Key Match: {isKeyValid}");
+                            return false;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log($"[ERROR] Invalid certificate: {ex.Message}");
+                return false;
+            }
+        }
+
+        // A function for encrypting with ttps public key
+        public string EncryptWithPublicKey(byte[] dataToEncrypt, string publicKeyBase64)
+        {
+            try
+            {
+                using (RSA rsa = RSA.Create())
+                {
+                    rsa.ImportSubjectPublicKeyInfo(Convert.FromBase64String(publicKeyBase64), out _);
+                    byte[] encryptedData = rsa.Encrypt(dataToEncrypt, RSAEncryptionPadding.OaepSHA256);
+                    return Convert.ToBase64String(encryptedData);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log($"[ERROR] Encryption with public key failed: {ex.Message}");
                 return null;
             }
         }
