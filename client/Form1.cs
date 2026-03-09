@@ -87,6 +87,9 @@ namespace SCS_client
                                     string jsonToSend2 = JsonSerializer.Serialize(userAuthResponse);
                                     NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, jsonToSend2);
                                     break;
+                                case "SessionKeyDistribution":
+                                    Log("it works yipeeeee :3");
+                                    break;
                             }
                         }
                     }

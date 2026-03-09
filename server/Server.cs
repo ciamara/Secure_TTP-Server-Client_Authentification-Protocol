@@ -90,6 +90,9 @@ namespace server
                                     }
 
                                     break;
+                                case "SessionKeyDistribution":
+                                    Log("it works yipeeeee :3");
+                                    break;
                             }
                         }
                     }
