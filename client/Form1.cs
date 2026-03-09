@@ -208,5 +208,14 @@ namespace SCS_client
 
             LogBox.AppendText($"[{DateTime.Now:HH:mm:ss}] {message}{Environment.NewLine}");
         }
+
+        private void ServiceRequestBtn_Click(object sender, EventArgs e)
+        {
+            var serviceRequest = new ServiceRequest(UserIdHash: encryptedIDBase64, RequestedService: "Recipes");
+            string jsonToSend = JsonSerializer.Serialize(serviceRequest);
+
+            // initiaing service request
+            NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend);
+        }
     }
 }
