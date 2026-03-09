@@ -63,6 +63,16 @@ namespace SCS_client.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
+        internal static System.Drawing.Bitmap likeblackheartbutton_79537 {
+            get {
+                object obj = ResourceManager.GetObject("likeblackheartbutton_79537", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
         internal static System.Drawing.Bitmap padlock_green {
             get {
                 object obj = ResourceManager.GetObject("padlock_green", resourceCulture);
@@ -76,6 +86,16 @@ namespace SCS_client.Properties {
         internal static System.Drawing.Bitmap padlock_red {
             get {
                 object obj = ResourceManager.GetObject("padlock_red", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap smallheart {
+            get {
+                object obj = ResourceManager.GetObject("smallheart", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
