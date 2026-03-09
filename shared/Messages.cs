@@ -46,15 +46,15 @@ public record RegistrationResponse(
 
 // Client asks server for access to something
 public record ServiceRequest(
-    string UserIdHash,                          // Client's ID (hash)
+    string EncryptedClientId,                   // Encrypted Client's ID 
     string RequestedService                     // What does client want? "AccessToXYZ", "DataTransfer" idk whatever
     ) : BaseMessage("ServiceRequest");
 
 // Server asks TTP if it can give access to Client that sent a ServiceRequest
 public record ServerAuthRequest(
-    string ServerIdHash,                        // Server's ID (hash)
+    string EncryptedServerId,                   // Encrypted Server's ID
     string ServerCertificate,                   // Servers X.509 certificate got in registration process to verify itself
-    string UserIdHashRequestingService          // Client's ID that sent the request to the server few moments ago
+    string EncryptedClientId                    // Client's ID that sent the request to the server few moments ago
     ) : BaseMessage("ServerAuthRequest");
 
 // TTP sends a Message that the Server is Authorized
@@ -72,8 +72,6 @@ public record UserAuthResponse(
     string EncryptedId,                         // Client's ID (encrypted)
     string EncryptedCert                        // Client's Certificate also (encrypted)
     ) : BaseMessage("UserAuthResponse");
-
-
 
 // Phase 4 - The End
 // TTP sends out generated AES-256 key to the Server and Client, from now on Client will only talk with Server.
