@@ -1,0 +1,216 @@
+﻿using SCS_Shared;
+using System.Net;
+using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
+using System.Text.Json;
+
+namespace ttp
+{
+    public class Ttp
+    {
+        private RSA TTPRsa;
+        private string TTPPublicKeyBase64;
+
+        private string encryptedIDclientBase64;
+        private string encryptedIDserverBase64;
+
+        private string decryptedIDclientBase64;
+        private string decryptedIDserverBase64;
+
+        private string publicRsaClient;
+        private string publicRsaServer;
+
+        public Ttp()
+        {
+            
+        }
+
+        public async Task StartAsync()
+        {
+            await StartListener(Config.TtpPort);
+        }
+
+        // listener to receive messages from server and client
+        async Task StartListener(int port)
+        {
+            try
+            {
+                Log($"Starting TTP...");
+                TcpListener listener = new TcpListener(IPAddress.Any, port);
+                listener.Start();
+                Log($"TTP listening at port {port}");
+
+                while (true)
+                {
+                    using (TcpClient client = await listener.AcceptTcpClientAsync())
+                    using (NetworkStream stream = client.GetStream())
+                    {
+                        byte[] buffer = new byte[2048];
+                        int receivedBytes = await stream.ReadAsync(buffer, 0, buffer.Length);
+
+                        if (receivedBytes > 0)
+                        {
+                            string receivedJson = Encoding.UTF8.GetString(buffer, 0, receivedBytes);
+                            var baseMsg = JsonSerializer.Deserialize<BaseMessage>(receivedJson);
+
+                            Log($"Received: {baseMsg} at port {port}");
+
+                            switch (baseMsg.MessageType)
+                            {
+                                // client initiated login
+                                case "TtpPublicKeyRequest":
+                                    // initiate ttp registration
+                                    // generating and sending public key to server and client
+                                    GeneratePublicKey();
+                                    var ttpPublicKey = new TtpPublicKeyResponse(TtpPublicKey: TTPPublicKeyBase64);
+                                    string jsonToSend = JsonSerializer.Serialize(ttpPublicKey);
+                                    NetworkHelper.SendMessageAsync(Config.ClientIP, Config.TtpPort, jsonToSend);
+                                    NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend);
+                                    break;
+
+                                case "RegistrationRequest":
+                                    var req = JsonSerializer.Deserialize<RegistrationRequest>(receivedJson);
+                                    if (req.sender == "client")
+                                    {
+                                        encryptedIDclientBase64 = req.EncryptedId;
+                                        decryptedIDclientBase64 = DecryptID(encryptedIDclientBase64);
+
+                                        publicRsaClient = req.PublicKey;
+                                        byte[] clientCertificate = IssueCertificate(publicRsaClient, decryptedIDclientBase64);
+                                        string clientCertificateBase64 = Convert.ToBase64String(clientCertificate);
+
+                                        var registrationResponse = new RegistrationResponse(IsSuccess: true, Certificate: clientCertificateBase64);
+                                        string jsonToSend1 = JsonSerializer.Serialize(registrationResponse);
+                                        NetworkHelper.SendMessageAsync(Config.ClientIP, Config.TtpPort, jsonToSend1);
+
+                                    }
+                                    if (req.sender == "server")
+                                    {
+                                        encryptedIDserverBase64 = req.EncryptedId;
+                                        decryptedIDserverBase64 = DecryptID(encryptedIDserverBase64);
+
+                                        publicRsaServer = req.PublicKey;
+                                        byte[] serverCertificate = IssueCertificate(publicRsaServer, decryptedIDserverBase64);
+                                        string serverCertificateBase64 = Convert.ToBase64String(serverCertificate);
+
+                                        var registrationResponse = new RegistrationResponse(IsSuccess: true, Certificate: serverCertificateBase64);
+                                        string jsonToSend1 = JsonSerializer.Serialize(registrationResponse);
+                                        NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend1);
+                                    }             
+                                    break;
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log($"Error listener failed at port {port}: {ex.Message}");
+            }
+        }
+
+        // generating rsa keys to send public key to client and server
+        void GeneratePublicKey()
+        {
+            try
+            {
+                // 4096 bit
+                TTPRsa = RSA.Create(4096);
+
+                byte[] publicKeyBytes = TTPRsa.ExportSubjectPublicKeyInfo();
+
+                TTPPublicKeyBase64 = Convert.ToBase64String(publicKeyBytes);
+
+                Log("TTP RSA 4096 keys generated successfully.");
+            }
+            catch (Exception ex)
+            {
+                Log($"Error generating TTP keys: {ex.Message}");
+            }
+        }
+
+        // logging with date & time
+        void Log(string message)
+        {
+            Console.WriteLine($"[{DateTime.Now}] {message}.");
+        }
+
+        public byte[] IssueCertificate(string publicKeyBase64, string ID)
+        {
+            try
+            {
+                // importing rsa key
+                using (RSA rsa = RSA.Create())
+                {
+                    byte[] publicKeyBytes = Convert.FromBase64String(publicKeyBase64);
+                    rsa.ImportSubjectPublicKeyInfo(publicKeyBytes, out _);
+
+                    // creating a certificate request
+                   // Distinguish the certificate using the hashed ID generated earlier 
+                    var subjectName = new X500DistinguishedName($"CN={ID}");
+                    var request = new CertificateRequest(
+                        subjectName,
+                        rsa,
+                        HashAlgorithmName.SHA256,
+                        RSASignaturePadding.Pkcs1);
+
+                    // signing the certificate using ttp private key 
+                    // + validity period
+                    DateTimeOffset start = DateTimeOffset.UtcNow;
+                    DateTimeOffset end = start.AddDays(1);
+
+                    // serial number
+                    byte[] serialNumber = new byte[8];
+                    RandomNumberGenerator.Fill(serialNumber);
+
+                    using (X509Certificate2 certificate = request.Create(
+                        subjectName,
+                        X509SignatureGenerator.CreateForRSA(TTPRsa, RSASignaturePadding.Pkcs1),
+                        start,
+                        end,
+                        serialNumber))
+                    {
+                        Log($"X.509 Certificate issued for ID: {ID}");
+
+                        return certificate.Export(X509ContentType.Cert);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log($"Failed to issue certificate: {ex.Message}");
+                return null;
+            }
+        }
+
+        public string DecryptID(string encryptedID)
+        {
+            try
+            {
+                // to bytes
+                byte[] encryptedBytes = Convert.FromBase64String(encryptedID);
+
+                // decrypting using ttp's private key
+                byte[] decryptedBytes = TTPRsa.Decrypt(encryptedBytes, RSAEncryptionPadding.OaepSHA256);
+
+                // 3. Convert bytes back to the UTF8 string (the hashed ID)
+                string decryptedID = Encoding.UTF8.GetString(decryptedBytes);
+
+                Log($"Successfully decrypted ID: {decryptedID}");
+                return decryptedID;
+            }
+            catch (CryptographicException ex)
+            {
+                Log($"Decryption failed. This usually means the wrong public key was used: {ex.Message}");
+                return null;
+            }
+            catch (Exception ex)
+            {
+                Log($"General error during ID decryption: {ex.Message}");
+                return null;
+            }
+        }
+    }
+}
