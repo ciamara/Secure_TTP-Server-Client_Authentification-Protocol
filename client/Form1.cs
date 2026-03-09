@@ -1,4 +1,4 @@
-﻿using Microsoft.VisualBasic.Logging;
+using Microsoft.VisualBasic.Logging;
 using SCS_Shared;
 using System;
 using System.Drawing.Drawing2D;
@@ -69,7 +69,6 @@ namespace SCS_client
                                 case "TtpPublicKeyResponse":
                                     var res1 = JsonSerializer.Deserialize<TtpPublicKeyResponse>(receivedJson);
                                     TTPPublicKeyBase64 = res1.TtpPublicKey;
-                                    Log("Received TTP Public Key.");
                                     GenerateAndEncryptID();
                                     GenerateRSAKeys();
 
@@ -85,10 +84,19 @@ namespace SCS_client
                                     UpdateAuthStatus(true);
                                     break;
 
+                                case "UserAuthChallenge":
+                                    var userAuthResponse = new UserAuthResponse(encryptedIDBase64, certificateBase64);
+                                    string jsonToSend2 = JsonSerializer.Serialize(userAuthResponse);
+                                    NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, jsonToSend2);
+                                    break;
+
+                                case "SessionKeyDistribution":
+                                    Log("it works yipeeeee :3");
+                                    break;
+
                                 case "RecipesResponse":
                                     //var res3 = JsonSerializer.Deserialize<RecipesResponse>(receivedJson);
                                     //GenerateRecipeTiles(res3.recipes.count());
-
                                     break;
                             }
                         }
@@ -221,11 +229,11 @@ namespace SCS_client
 
         private void ServiceRequestBtn_Click(object sender, EventArgs e)
         {
-            //var serviceRequest = new ServiceRequest(UserIdHash: encryptedIDBase64, RequestedService: "Recipes");
-            //string jsonToSend = JsonSerializer.Serialize(serviceRequest);
+            var serviceRequest = new ServiceRequest(encryptedIDBase64, "Recipes");
+            string jsonToSend = JsonSerializer.Serialize(serviceRequest);
 
             //// initiaing service request
-            //NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend);
+            NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend);
 
             LoadRecipesTest();
             GenerateRecipeTiles(currentRecipes);
