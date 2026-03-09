@@ -10,12 +10,12 @@
 
 ### Network Configuration
 
-***Device - IP in NAT Network - IP from Clients Perspective*** \
-**Client** (Windows 11)  - `10.0.2.2` - `127.0.0.1` \
-**TTP** (Linux Mint) - `10.0.2.10` - `127.0.0.1:5000` \
-**Server** (Linux Mint) `10.0.2.20` - `127.0.0.1:6000` 
+***Device (OS) - IP:Port*** \
+**Client** (Windows 11)  - `192.168.56.1` \
+**TTP** (Linux Mint) - `192.168.56.10:5000` \
+**Server** (Linux Mint) `192.168.56.20:6000` 
 
-> Traffic directed to 127.0.0.1 on ports 5000 and 6000 is routed using VirtualBox port forwarding. 
+> Using VirtualBox's Host-Only Network setting for VMs
 
 ## How to run the app
 ### Building the app for Linux
