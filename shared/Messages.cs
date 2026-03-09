@@ -29,7 +29,8 @@ public record TtpPublicKeyResponse(
 // Request for X.509 Certificate
 public record RegistrationRequest(
     string EncryptedId,                         // Your ID (encrypted with SHA-256 and with TTP's Public Key)
-    string PublicKey                            // Your Public Key (freshly generated RSA) that TTP has to add to your certificate
+    string PublicKey,                           // Your Public Key (freshly generated RSA) that TTP has to add to your certificate
+    string sender
     ) : BaseMessage("RegistrationRequest");
 
 public record RegistrationResponse(
