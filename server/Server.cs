@@ -43,7 +43,7 @@ namespace server
                     using (TcpClient client = await listener.AcceptTcpClientAsync())
                     using (NetworkStream stream = client.GetStream())
                     {
-                        byte[] buffer = new byte[1024];
+                        byte[] buffer = new byte[2048];
                         int receivedBytes = await stream.ReadAsync(buffer, 0, buffer.Length);
 
                         if (receivedBytes > 0)
