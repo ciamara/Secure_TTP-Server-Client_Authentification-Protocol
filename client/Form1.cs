@@ -67,7 +67,6 @@ namespace SCS_client
                                 case "TtpPublicKeyResponse":
                                     var res1 = JsonSerializer.Deserialize<TtpPublicKeyResponse>(receivedJson);
                                     TTPPublicKeyBase64 = res1.TtpPublicKey;
-                                    Log("Received TTP Public Key.");
                                     GenerateAndEncryptID();
                                     GenerateRSAKeys();
 
@@ -81,6 +80,12 @@ namespace SCS_client
                                     var res2 = JsonSerializer.Deserialize<RegistrationResponse>(receivedJson);
                                     certificateBase64 = res2.Certificate;
                                     UpdateAuthStatus(true);
+                                    break;
+
+                                case "UserAuthChallenge":
+                                    var userAuthResponse = new UserAuthResponse(encryptedIDBase64, certificateBase64);
+                                    string jsonToSend2 = JsonSerializer.Serialize(userAuthResponse);
+                                    NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, jsonToSend2);
                                     break;
                             }
                         }
@@ -211,7 +216,7 @@ namespace SCS_client
 
         private void ServiceRequestBtn_Click(object sender, EventArgs e)
         {
-            var serviceRequest = new ServiceRequest(UserIdHash: encryptedIDBase64, RequestedService: "Recipes");
+            var serviceRequest = new ServiceRequest(encryptedIDBase64, "Recipes");
             string jsonToSend = JsonSerializer.Serialize(serviceRequest);
 
             // initiaing service request

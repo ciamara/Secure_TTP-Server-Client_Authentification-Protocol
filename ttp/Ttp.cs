@@ -100,6 +100,48 @@ namespace ttp
                                         NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend1);
                                     }             
                                     break;
+                                case ("ServerAuthRequest"):
+                                    var req2 = JsonSerializer.Deserialize<ServerAuthRequest>(receivedJson);
+                                    var req2serverCertificate = req2.ServerCertificate;
+
+                                    string decryptedServerId = DecryptID(req2.EncryptedServerId);
+
+                                    if (decryptedServerId == decryptedIDserverBase64)
+                                    {
+                                        bool serverValid = VerifyCertificate(req2.ServerCertificate, decryptedServerId, publicRsaServer);
+                                        if (serverValid) {
+                                            var serverAuthSuccess = new ServerAuthSuccess("Server authorized");
+                                            string jsonToSend2 = JsonSerializer.Serialize(serverAuthSuccess);
+                                            await NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend2);
+
+                                            var userAuthChallenge = new UserAuthChallenge("Client information needed for authorization");
+                                            string jsonToSend3 = JsonSerializer.Serialize(userAuthChallenge);
+                                            await NetworkHelper.SendMessageAsync(Config.ClientIP, Config.TtpPort, jsonToSend3);
+                                        }
+                                    }
+                                    else
+                                    {
+                                        Log("[ERROR] Auth failed, unregistered server or client ID");
+                                    }
+                                    break;
+                                case ("UserAuthResponse"):
+                                    var res1 = JsonSerializer.Deserialize<UserAuthResponse>(receivedJson);
+
+                                    string decryptedClientId = DecryptID(res1.EncryptedId);
+
+                                    if (decryptedClientId == decryptedIDclientBase64)
+                                    {
+                                        bool userValid = VerifyCertificate(res1.EncryptedCert, decryptedClientId, publicRsaClient);
+                                        if (userValid)
+                                        {
+                                            // phase4
+                                            // send out session key to client and server
+                                        }
+                                    }
+                                    break;
+                                default:
+                                    Log($"Unknown MessageType={baseMsg.MessageType}");
+                                    break;
                             }
                         }
                     }
@@ -210,6 +252,39 @@ namespace ttp
             {
                 Log($"General error during ID decryption: {ex.Message}");
                 return null;
+            }
+        }
+
+        public bool VerifyCertificate(string certificateBase64, string expectedId, string expectedPublicKeyBase64) {
+            try
+            {
+                byte[] certBytes = Convert.FromBase64String(certificateBase64);
+                using (X509Certificate2 cert = new X509Certificate2(certBytes))
+                {
+                    bool isSubjectValid = cert.Subject == $"CN={expectedId}";
+
+                    using (RSA certRsa = cert.GetRSAPublicKey())
+                    {
+                        string certPublicKeyBase64 = Convert.ToBase64String(certRsa.ExportSubjectPublicKeyInfo());
+                        bool isKeyValid = (certPublicKeyBase64 == expectedPublicKeyBase64);
+
+                        if (isSubjectValid && isKeyValid)
+                        {
+                            Log($"Success: Certificate for {expectedId} is valid.");
+                            return true;
+                        }
+                        else
+                        {
+                            Log($"[ERROR] Certificate validation failed for {expectedId}. Subject Match: {isSubjectValid}, Key Match: {isKeyValid}");
+                            return false;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log($"[ERROR] Invalid certificate: {ex.Message}");
+                return false;
             }
         }
     }

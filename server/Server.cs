@@ -57,7 +57,7 @@ namespace server
                                 case "TtpPublicKeyResponse":
                                     var res1 = JsonSerializer.Deserialize<TtpPublicKeyResponse>(receivedJson);
                                     TTPPublicKeyBase64 = res1.TtpPublicKey;
-                                    Log("Received TTP Public Key.");
+
                                     GenerateAndEncryptID();
                                     GenerateRSAKeys();
 
@@ -70,6 +70,25 @@ namespace server
                                 case "RegistrationResponse":
                                     var res2 = JsonSerializer.Deserialize<RegistrationResponse>(receivedJson);
                                     certificateBase64 = res2.Certificate;
+                                    break;
+
+                                case "ServiceRequest":
+                                    var req1 = JsonSerializer.Deserialize<ServiceRequest>(receivedJson);
+                                    var encryptedClientId = req1.EncryptedClientId;
+                                    var requestedService = req1.RequestedService;
+
+                                    switch (requestedService)
+                                    {
+                                        case "Recipes":
+                                            var serverAuthRequest = new ServerAuthRequest(encryptedIDBase64, certificateBase64, encryptedClientId);
+                                            string jsonToSend2 = JsonSerializer.Serialize(serverAuthRequest);
+                                            await NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, jsonToSend2);
+                                            break;
+                                        default:
+                                            Log($"[ERROR] Unknown Request \"{requestedService}\"");
+                                            break;
+                                    }
+
                                     break;
                             }
                         }
@@ -100,8 +119,8 @@ namespace server
                 {
                     hashBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(rawIdSource));
                 }
-                string clientID = BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
-                Log($"Generated Secure ID: {clientID}");
+                string serverID = BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
+                Log($"Generated Secure ID: {serverID}");
 
                 // setting up rsa with ttp's public key
                 using (RSA ttpRsa = RSA.Create())
@@ -109,7 +128,7 @@ namespace server
                     ttpRsa.ImportSubjectPublicKeyInfo(Convert.FromBase64String(TTPPublicKeyBase64), out _);
 
                     // encrypting ID with ttp public key
-                    byte[] idBytes = Encoding.UTF8.GetBytes(clientID);
+                    byte[] idBytes = Encoding.UTF8.GetBytes(serverID);
                     byte[] encryptedId = ttpRsa.Encrypt(idBytes, RSAEncryptionPadding.OaepSHA256);
 
                     Log("Encrypted ID successfully.");
