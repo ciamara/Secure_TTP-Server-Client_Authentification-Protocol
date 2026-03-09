@@ -11,11 +11,13 @@ namespace SCS_client
     {
         public Guid Id { get; set; }
 
-        private String Title { get; set; }
+        public String Title { get; set; }
 
-        private String CookingTime { get; set; }
+        public String CookingTime { get; set; }
 
-        private bool IsHearted { get; set; }
+        public bool IsHearted { get; set; }
+
+        public Image RecipeImage { get; set; }
 
         public Recipe(String title, String cooking_time, bool is_hearted)
         {

@@ -41,6 +41,7 @@
             navPanel = new Panel();
             LockIcon = new PictureBox();
             serviceRequestBtn = new Button();
+            LikeButton = new Button();
             ((System.ComponentModel.ISupportInitialize)LockIcon).BeginInit();
             SuspendLayout();
             // 
@@ -128,7 +129,7 @@
             // 
             flowLayoutPanel1.Location = new Point(157, 12);
             flowLayoutPanel1.Name = "flowLayoutPanel1";
-            flowLayoutPanel1.Size = new Size(703, 513);
+            flowLayoutPanel1.Size = new Size(703, 532);
             flowLayoutPanel1.TabIndex = 6;
             // 
             // AllRecipesBtn
@@ -166,7 +167,7 @@
             // navPanel
             // 
             navPanel.BackColor = Color.Coral;
-            navPanel.Location = new Point(136, 49);
+            navPanel.Location = new Point(136, 12);
             navPanel.Name = "navPanel";
             navPanel.Size = new Size(14, 29);
             navPanel.TabIndex = 9;
@@ -199,12 +200,27 @@
             serviceRequestBtn.UseVisualStyleBackColor = false;
             serviceRequestBtn.Click += ServiceRequestBtn_Click;
             // 
+            // LikeButton
+            // 
+            LikeButton.BackColor = Color.BlanchedAlmond;
+            LikeButton.FlatAppearance.BorderSize = 0;
+            LikeButton.FlatStyle = FlatStyle.Flat;
+            LikeButton.ForeColor = Color.Transparent;
+            LikeButton.Image = Properties.Resources.smallheart;
+            LikeButton.Location = new Point(12, 87);
+            LikeButton.Name = "LikeButton";
+            LikeButton.Size = new Size(46, 43);
+            LikeButton.TabIndex = 12;
+            LikeButton.UseVisualStyleBackColor = false;
+            LikeButton.Click += LikeButton_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = SystemColors.Info;
             ClientSize = new Size(1182, 753);
+            Controls.Add(LikeButton);
             Controls.Add(serviceRequestBtn);
             Controls.Add(LockIcon);
             Controls.Add(navPanel);
@@ -239,5 +255,6 @@
         private Panel navPanel;
         private PictureBox LockIcon;
         private Button serviceRequestBtn;
+        private Button LikeButton;
     }
 }
