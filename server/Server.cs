@@ -4,6 +4,9 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Drawing;
+
+using SCS_client;
 
 namespace server
 {
@@ -11,6 +14,8 @@ namespace server
     {
         private RSA ServerRsa;
         private string PublicRsaKey;
+
+        private List<Recipe> recipes = new List<Recipe>();
 
 
         private string TTPPublicKeyBase64 = "";
@@ -21,6 +26,48 @@ namespace server
 
         public Server()
         {
+            GenerateRecipes();
+        }
+
+        public void GenerateRecipes()
+        {
+
+            Recipe newRecipe = new Recipe("Cinnamon Rolls", "4h", false, Image.FromFile("../../../images/crolls.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Sweet & Sour Chicken", "40min", false, Image.FromFile("../../../images/sweetnsour.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Pizza", "1.5h", false, Image.FromFile("../../../images/pizza.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Tiramisu", "40min", false, Image.FromFile("../../../images/tiramisu.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Carbonara", "30min", false, Image.FromFile("../../../images/carbonara.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Butter Chicken", "1h", false, Image.FromFile("../../../images/butterchicken.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Chocolate Chip Cookies", "30min", false, Image.FromFile("../../../images/chocochip.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Baked Potatos", "30min", false, Image.FromFile("../../../images/bakedpotatos.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Pitas", "50min", false, Image.FromFile("../../../images/pitas.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Crepes Suzette", "30min", false, Image.FromFile("../../../images/crepes.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Raspberry Brownies", "40min", false, Image.FromFile("../../../images/brownies.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Apple Pie", "50min", false, Image.FromFile("../../../images/pie.jpg"));
+            recipes.Add(newRecipe);
+
 
         }
 

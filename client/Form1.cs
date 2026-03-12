@@ -96,7 +96,7 @@ namespace SCS_client
 
                                 case "RecipesResponse":
                                     //var res3 = JsonSerializer.Deserialize<RecipesResponse>(receivedJson);
-                                    //GenerateRecipeTiles(res3.recipes.count());
+                                    //GenerateRecipeTiles(res3.recipes);
                                     break;
                             }
                         }
@@ -235,24 +235,24 @@ namespace SCS_client
             //// initiaing service request
             NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend);
 
-            LoadRecipesTest();
-            GenerateRecipeTiles(currentRecipes);
+            //LoadRecipesTest();
+            //GenerateRecipeTiles(currentRecipes);
         }
 
-        private void LoadRecipesTest()
-        {
-            currentRecipes = new List<Recipe>();
-            Random rnd = new Random();
+        //private void LoadRecipesTest()
+        //{
+        //    currentRecipes = new List<Recipe>();
+        //    Random rnd = new Random();
 
-            for (int i = 1; i <= 4; i++)
-            {
-                Recipe newRecipe = new Recipe($"Recipe {i}", $"{rnd.Next(15, 60)} mins", false);
+        //    for (int i = 1; i <= 4; i++)
+        //    {
+        //        Recipe newRecipe = new Recipe($"Recipe {i}", $"{rnd.Next(15, 60)} mins", false);
 
-                newRecipe.RecipeImage = Image.FromFile($@"C:\Users\kotel\OneDrive\Pulpit\SCS\i{i}.jpg");
+        //        //newRecipe.RecipeImage = Image.FromFile($@"C:\Users\kotel\OneDrive\Pulpit\SCS\i{i}.jpg");
 
-                currentRecipes.Add(newRecipe);
-            }
-        }
+        //        currentRecipes.Add(newRecipe);
+        //    }
+        //}
 
         private void GenerateRecipeTiles(List<Recipe> recipes)
         {

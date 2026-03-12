@@ -5,9 +5,11 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
+using System.Drawing;
+
 namespace SCS_client
 {
-    internal class Recipe
+    public class Recipe
     {
         public Guid Id { get; set; }
 
@@ -19,12 +21,13 @@ namespace SCS_client
 
         public Image RecipeImage { get; set; }
 
-        public Recipe(String title, String cooking_time, bool is_hearted)
+        public Recipe(String title, String cooking_time, bool is_hearted, Image image)
         {
             this.Id = Guid.NewGuid();
             this.Title = title;
             this.CookingTime = cooking_time;
             this.IsHearted = is_hearted;
+            this.RecipeImage = image;
         }
 
     }
