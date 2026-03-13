@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
@@ -24,6 +25,11 @@ namespace SCS_Shared
         public Image RecipeImage { get; set; }
 
         public string ImageBase64 { get; set; }
+
+        [JsonConstructor]
+        public Recipe() 
+        {
+        }
 
         public Recipe(String title, String cooking_time, bool is_hearted, Image image)
         {

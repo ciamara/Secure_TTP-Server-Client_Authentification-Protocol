@@ -81,7 +81,10 @@ public record SessionKeyDistribution(
     string Status                               // A message like "Handshake_Success"
     ) : BaseMessage("SessionKeyDistribution");
 
+// Phase 5 - Client/Server communication
+public record RecipesRequest(
+    ) : BaseMessage("RecipesRequest");
 
-public record Recipes(
-    List<Recipe> recipes
-    ) : BaseMessage("Recipes");
+public record RecipesResponse(
+    string EncryptedRecipesList
+    ) : BaseMessage("RecipesResponse");

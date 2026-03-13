@@ -19,7 +19,7 @@ namespace SCS_client
     public partial class Form1 : Form
     {
 
-        private List<Recipe> currentRecipes;
+        private List<Recipe> recipes;
         private List<Recipe> heartedRecipes = new List<Recipe>();
 
         private Button currentlySelectedRecipe = null;
@@ -34,6 +34,9 @@ namespace SCS_client
         private string username;
 
         private string certificateBase64;
+
+        private byte[] sessionKeyAes;
+        private byte[] sessionIvAes;
 
         public Form1()
         {
@@ -57,12 +60,18 @@ namespace SCS_client
                     using (TcpClient client = await listener.AcceptTcpClientAsync())
                     using (NetworkStream stream = client.GetStream())
                     {
-                        byte[] buffer = new byte[2048];
-                        int receivedBytes = await stream.ReadAsync(buffer, 0, buffer.Length);
+                        using MemoryStream ms = new MemoryStream();
+                        byte[] buffer = new byte[8192];
+                        int bytesRead;
 
-                        if (receivedBytes > 0)
+                        while ((bytesRead = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
                         {
-                            string receivedJson = Encoding.UTF8.GetString(buffer, 0, receivedBytes);
+                            ms.Write(buffer, 0, bytesRead);
+                        }
+
+                        if (ms.Length > 0)
+                        {
+                            string receivedJson = Encoding.UTF8.GetString(ms.ToArray());
                             var baseMsg = JsonSerializer.Deserialize<BaseMessage>(receivedJson);
                             Log($"Received: {baseMsg.MessageType} from {sender}");
 
@@ -93,12 +102,30 @@ namespace SCS_client
                                     break;
 
                                 case "SessionKeyDistribution":
-                                    Log("it works yipeeeee :3");
+                                    var ses = JsonSerializer.Deserialize<SessionKeyDistribution>(receivedJson);
+                                    
+                                    sessionKeyAes = DecryptAesKey(ses.EncryptedAesKey);
+                                    sessionIvAes = Convert.FromBase64String(ses.AesIv);
+
+                                    // recipes list request
+                                    var recipesRequest = new RecipesRequest();
+                                    string jsonToSend3 = JsonSerializer.Serialize(recipesRequest);
+                                    NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend3);
+
                                     break;
 
                                 case "RecipesResponse":
-                                    //var res3 = JsonSerializer.Deserialize<RecipesResponse>(receivedJson);
-                                    //GenerateRecipeTiles(res3.recipes);
+                                    var res3 = JsonSerializer.Deserialize<RecipesResponse>(receivedJson);
+
+                                    string decryptedRecipesList = DecryptStringWithAes(res3.EncryptedRecipesList, sessionKeyAes, sessionIvAes);
+
+                                    recipes = JsonSerializer.Deserialize<List<Recipe>>(decryptedRecipesList);
+                                    
+                                    foreach(Recipe r in recipes) {
+                                        r.RestoreImageFromString();
+                                    }
+
+                                    GenerateRecipeTiles(recipes);
                                     break;
                             }
                         }
@@ -180,7 +207,7 @@ namespace SCS_client
 
         private void AllRecipesBtn_Click(object sender, MouseEventArgs e)
         {
-            GenerateRecipeTiles(currentRecipes);
+            GenerateRecipeTiles(recipes);
             MoveIndicator((Control)sender);
         }
 
@@ -273,6 +300,7 @@ namespace SCS_client
         // function that converts the received list of recipes from server into tiles that can be displayed in the UI
         private void GenerateRecipeTiles(List<Recipe> recipes)
         {
+            Log("generate recipe tiles");
             flowLayoutPanel1.Controls.Clear();
 
             foreach (Recipe recipeData in recipes)
@@ -373,6 +401,60 @@ namespace SCS_client
             {
                 Log("Please select a recipe tile first!");
             }
+        }
+
+        // function for decrypting the aes key, returns decrypted bytes
+        public byte[] DecryptAesKey(string encryptedKeyBase64)
+        {
+            try
+            {
+                byte[] encryptedBytes = Convert.FromBase64String(encryptedKeyBase64);
+
+                byte[] decryptedBytes = UserRsa.Decrypt(encryptedBytes, RSAEncryptionPadding.OaepSHA256);
+
+                Log("Successfully decrypted AES Session Key");
+                return decryptedBytes;
+            }
+            catch (Exception ex)
+            {
+                Log($"[ERROR] General error during decryption: {ex.Message}");
+                return null;
+            }
+        }
+
+        // Funkcja deszyfrująca tekst za pomocą AES (dla Klienta)
+        public string DecryptStringWithAes(string cipherTextBase64, byte[] key, byte[] iv)
+        {
+            try
+            {
+                byte[] cipherBytes = Convert.FromBase64String(cipherTextBase64);
+                string plaintext = null;
+
+                using (Aes aesAlg = Aes.Create())
+                {
+                    aesAlg.Key = key;
+                    aesAlg.IV = iv;
+
+                    ICryptoTransform decryptor = aesAlg.CreateDecryptor(aesAlg.Key, aesAlg.IV);
+
+                    using (MemoryStream msDecrypt = new MemoryStream(cipherBytes))
+                    {
+                        using (CryptoStream csDecrypt = new CryptoStream(msDecrypt, decryptor, CryptoStreamMode.Read))
+                        {
+                            using (StreamReader srDecrypt = new StreamReader(csDecrypt))
+                            {
+                                plaintext = srDecrypt.ReadToEnd();
+                            }
+                        }
+                    }
+                }
+                return plaintext;
+            }
+            catch (Exception ex)
+            {
+                Log($"[ERROR] General error: {ex}");
+            }
+            return null;
         }
     }
 }

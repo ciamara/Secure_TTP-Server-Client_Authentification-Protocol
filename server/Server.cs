@@ -27,7 +27,7 @@ namespace server
 
         public Server()
         {
-            //GenerateRecipes();
+            GenerateRecipes();
         }
 
 
@@ -132,11 +132,6 @@ namespace server
                                             var serverAuthRequest = new ServerAuthRequest(encryptedIDBase64, certificateBase64, encryptedClientId);
                                             string jsonToSend2 = JsonSerializer.Serialize(serverAuthRequest);
                                             await NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, jsonToSend2);
-
-
-                                            var recipesToSend = new Recipes(recipes);
-                                            string jsonToSend3 = JsonSerializer.Serialize(recipesToSend);
-                                            await NetworkHelper.SendMessageAsync(Config.ClientIP, Config.ServerPort, jsonToSend3);
                                             break;
                                         default:
                                             Log($"[ERROR] Unknown Request \"{requestedService}\"");
@@ -150,6 +145,17 @@ namespace server
                                     sessionKeyAes = DecryptAesKey(ses.EncryptedAesKey);
                                     sessionIvAes = Convert.FromBase64String(ses.AesIv);
                                     break;
+
+                                case "RecipesRequest":
+
+                                    string recipesListString = JsonSerializer.Serialize(recipes);
+                                    string encryptedRecipesList = EncryptStringWithAes(recipesListString, sessionKeyAes, sessionIvAes);
+                                    var encryptedRecipesToSend = new RecipesResponse(encryptedRecipesList);
+
+                                    string jsonToSend3 = JsonSerializer.Serialize(encryptedRecipesToSend);
+                                    await NetworkHelper.SendMessageAsync(Config.ClientIP, Config.ServerPort, jsonToSend3);
+                                    break;
+
                             }
                         }
                     }
@@ -237,6 +243,28 @@ namespace server
             {
                 Log($"[ERROR] General error during decryption: {ex.Message}");
                 return null;
+            }
+        }
+
+        // function for encrypting with aes key, returns encrypted Base64 string
+        public string EncryptStringWithAes(string plainText, byte[] key, byte[] iv)
+        {
+            using (Aes aesAlg = Aes.Create())
+            { 
+                aesAlg.Key = key;
+                aesAlg.IV = iv;
+
+                ICryptoTransform encryptor = aesAlg.CreateEncryptor(aesAlg.Key, aesAlg.IV);
+
+                using (MemoryStream msEncrypt = new MemoryStream())
+                {
+                    using (CryptoStream csEncrypt = new CryptoStream(msEncrypt, encryptor, CryptoStreamMode.Write))
+                    using (StreamWriter swEncrypt = new StreamWriter(csEncrypt))
+                    {
+                        swEncrypt.Write(plainText);
+                    }
+                    return Convert.ToBase64String(msEncrypt.ToArray());
+                }
             }
         }
 
