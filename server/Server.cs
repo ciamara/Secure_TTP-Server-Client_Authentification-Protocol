@@ -19,56 +19,54 @@ namespace server
 
 
         private string TTPPublicKeyBase64 = "";
-
-        string encryptedIDBase64;
-
+        private string encryptedIDBase64;
         private string certificateBase64;
+
+        private byte[] sessionKeyAes;
+        private byte[] sessionIvAes;
 
         public Server()
         {
-            GenerateRecipes();
+            //GenerateRecipes();
         }
 
         public void GenerateRecipes()
         {
-
-            Recipe newRecipe = new Recipe("Cinnamon Rolls", "4h", false, Image.FromFile("../../../images/crolls.jpg"));
+            Recipe newRecipe = new Recipe("Cinnamon Rolls", "4h", false, Image.FromFile("../../../../images/crolls.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Sweet & Sour Chicken", "40min", false, Image.FromFile("../../../images/sweetnsour.jpg"));
+            newRecipe = new Recipe("Sweet & Sour Chicken", "40min", false, Image.FromFile("../../../../images/sweetnsour.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Pizza", "1.5h", false, Image.FromFile("../../../images/pizza.jpg"));
+            newRecipe = new Recipe("Pizza", "1.5h", false, Image.FromFile("../../../../images/pizza.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Tiramisu", "40min", false, Image.FromFile("../../../images/tiramisu.jpg"));
+            newRecipe = new Recipe("Tiramisu", "40min", false, Image.FromFile("../../../../images/tiramisu.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Carbonara", "30min", false, Image.FromFile("../../../images/carbonara.jpg"));
+            newRecipe = new Recipe("Carbonara", "30min", false, Image.FromFile("../../../../images/carbonara.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Butter Chicken", "1h", false, Image.FromFile("../../../images/butterchicken.jpg"));
+            newRecipe = new Recipe("Butter Chicken", "1h", false, Image.FromFile("../../../../images/butterchicken.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Chocolate Chip Cookies", "30min", false, Image.FromFile("../../../images/chocochip.jpg"));
+            newRecipe = new Recipe("Chocolate Chip Cookies", "30min", false, Image.FromFile("../../../../images/chocochip.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Baked Potatos", "30min", false, Image.FromFile("../../../images/bakedpotatos.jpg"));
+            newRecipe = new Recipe("Baked Potatos", "30min", false, Image.FromFile("../../../../images/bakedpotatos.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Pitas", "50min", false, Image.FromFile("../../../images/pitas.jpg"));
+            newRecipe = new Recipe("Pitas", "50min", false, Image.FromFile("../../../../images/pitas.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Crepes Suzette", "30min", false, Image.FromFile("../../../images/crepes.jpg"));
+            newRecipe = new Recipe("Crepes Suzette", "30min", false, Image.FromFile("../../../../images/crepes.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Raspberry Brownies", "40min", false, Image.FromFile("../../../images/brownies.jpg"));
+            newRecipe = new Recipe("Raspberry Brownies", "40min", false, Image.FromFile("../../../../images/brownies.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Apple Pie", "50min", false, Image.FromFile("../../../images/pie.jpg"));
+            newRecipe = new Recipe("Apple Pie", "50min", false, Image.FromFile("../../../../images/pie.jpg"));
             recipes.Add(newRecipe);
-
-
         }
 
         public async Task StartAsync()
@@ -138,7 +136,10 @@ namespace server
 
                                     break;
                                 case "SessionKeyDistribution":
-                                    Log("it works yipeeeee :3");
+                                    var ses = JsonSerializer.Deserialize<SessionKeyDistribution>(receivedJson);
+
+                                    sessionKeyAes = DecryptAesKey(ses.EncryptedAesKey);
+                                    sessionIvAes = Convert.FromBase64String(ses.AesIv);
                                     break;
                             }
                         }
@@ -147,7 +148,7 @@ namespace server
             }
             catch (Exception ex)
             {
-                Log($"Error listener failed at port {port}: {ex.Message}");
+                Log($"[ERROR] Listener failed at port {port}: {ex.Message}");
             }
         }
 
@@ -156,7 +157,7 @@ namespace server
         {
             if (string.IsNullOrEmpty(TTPPublicKeyBase64))
             {
-                Log("Error: TTP Public Key not available yet.");
+                Log("[ERROR] TTP Public Key not available yet.");
                 return;
             }
 
@@ -188,7 +189,7 @@ namespace server
             }
             catch (Exception ex)
             {
-                Log($"Encryption error: {ex.Message}");
+                Log($"[ERROR] Encryption error: {ex.Message}");
             }
         }
 
@@ -207,7 +208,25 @@ namespace server
             }
             catch (Exception ex)
             {
-                Log($"Error generating RSA keys: {ex.Message}");
+                Log($"[ERROR] Error generating RSA keys: {ex.Message}");
+            }
+        }
+
+        public byte[] DecryptAesKey(string encryptedKeyBase64)
+        {
+            try
+            {
+                byte[] encryptedBytes = Convert.FromBase64String(encryptedKeyBase64);
+
+                byte[] decryptedBytes = ServerRsa.Decrypt(encryptedBytes, RSAEncryptionPadding.OaepSHA256);
+
+                Log("Successfully decrypted AES Session Key");
+                return decryptedBytes;
+            }
+            catch (Exception ex)
+            {
+                Log($"[ERROR] General error during decryption: {ex.Message}");
+                return null;
             }
         }
 
