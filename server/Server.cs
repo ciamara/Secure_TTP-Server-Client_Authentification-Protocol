@@ -4,7 +4,7 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Drawing;
+using SixLabors.ImageSharp;
 
 using SCS_client;
 
@@ -30,50 +30,54 @@ namespace server
             //GenerateRecipes();
         }
 
+
+        // function that generates 12 recipes and adds them to the list so its ready to send to client
         public void GenerateRecipes()
         {
-            Recipe newRecipe = new Recipe("Cinnamon Rolls", "4h", false, Image.FromFile("../../../../images/crolls.jpg"));
+            Recipe newRecipe = new Recipe("Cinnamon Rolls", "4h", false, Image.Load("../../../../images/crolls.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Sweet & Sour Chicken", "40min", false, Image.FromFile("../../../../images/sweetnsour.jpg"));
+            newRecipe = new Recipe("Sweet & Sour Chicken", "40min", false, Image.Load("../../../../images/sweetnsour.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Pizza", "1.5h", false, Image.FromFile("../../../../images/pizza.jpg"));
+            newRecipe = new Recipe("Pizza", "1.5h", false, Image.Load("../../../../images/pizza.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Tiramisu", "40min", false, Image.FromFile("../../../../images/tiramisu.jpg"));
+            newRecipe = new Recipe("Tiramisu", "40min", false, Image.Load("../../../../images/tiramisu.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Carbonara", "30min", false, Image.FromFile("../../../../images/carbonara.jpg"));
+            newRecipe = new Recipe("Carbonara", "30min", false, Image.Load("../../../../images/carbonara.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Butter Chicken", "1h", false, Image.FromFile("../../../../images/butterchicken.jpg"));
+            newRecipe = new Recipe("Butter Chicken", "1h", false, Image.Load("../../../../images/butterchicken.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Chocolate Chip Cookies", "30min", false, Image.FromFile("../../../../images/chocochip.jpg"));
+            newRecipe = new Recipe("Chocolate Chip Cookies", "30min", false, Image.Load("../../../../images/chocochip.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Baked Potatos", "30min", false, Image.FromFile("../../../../images/bakedpotatos.jpg"));
+            newRecipe = new Recipe("Baked Potatos", "30min", false, Image.Load("../../../../images/bakedpotatos.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Pitas", "50min", false, Image.FromFile("../../../../images/pitas.jpg"));
+            newRecipe = new Recipe("Pitas", "50min", false, Image.Load("../../../../images/pitas.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Crepes Suzette", "30min", false, Image.FromFile("../../../../images/crepes.jpg"));
+            newRecipe = new Recipe("Crepes Suzette", "30min", false, Image.Load("../../../../images/crepes.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Raspberry Brownies", "40min", false, Image.FromFile("../../../../images/brownies.jpg"));
+            newRecipe = new Recipe("Raspberry Brownies", "40min", false, Image.Load("../../../../images/brownies.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Apple Pie", "50min", false, Image.FromFile("../../../../images/pie.jpg"));
+            newRecipe = new Recipe("Apple Pie", "50min", false, Image.Load("../../../../images/pie.jpg"));
             recipes.Add(newRecipe);
         }
 
+        // starting listener
         public async Task StartAsync()
         {
             await StartListener(Config.ServerPort);
         }
 
+        // listener to handle receiving messages from ttp and client
         async Task StartListener(int port)
         {
             try
@@ -212,6 +216,7 @@ namespace server
             }
         }
 
+        // function for decrypting the aes key, returns decrypted bytes
         public byte[] DecryptAesKey(string encryptedKeyBase64)
         {
             try

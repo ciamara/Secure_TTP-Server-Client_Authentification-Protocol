@@ -1,7 +1,9 @@
 using Microsoft.VisualBasic.Logging;
 using SCS_Shared;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Jpeg;
 using System;
-using System.Drawing.Drawing2D;
+using System.Drawing;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
@@ -188,6 +190,7 @@ namespace SCS_client
             MoveIndicator((Control)sender);
         }
 
+        // starts the registration to the ttp
         private void LoginBtn_Click(object sender, EventArgs e)
         {
             Log("Initiating login & registration to the ttp.");
@@ -227,6 +230,7 @@ namespace SCS_client
             LogBox.AppendText($"[{DateTime.Now:HH:mm:ss}] {message}{Environment.NewLine}");
         }
 
+        // handles the recipe request
         private void ServiceRequestBtn_Click(object sender, EventArgs e)
         {
             var serviceRequest = new ServiceRequest(encryptedIDBase64, "Recipes");
@@ -254,6 +258,19 @@ namespace SCS_client
         //    }
         //}
 
+        // function converting sixlabors.imagesharp into memory stream
+        public static MemoryStream ToStream(SixLabors.ImageSharp.Image image)
+        {
+                var memoryStream = new MemoryStream();
+
+                image.Save(memoryStream, new JpegEncoder());
+
+                memoryStream.Position = 0;
+
+                return memoryStream;
+        }
+
+        // function that converts the received list of recipes from server into tiles that can be displayed in the UI
         private void GenerateRecipeTiles(List<Recipe> recipes)
         {
             flowLayoutPanel1.Controls.Clear();
@@ -262,15 +279,15 @@ namespace SCS_client
             {
                 Button recipeTile = new Button();
 
-                recipeTile.Size = new Size(169, 169);
+                recipeTile.Size = new System.Drawing.Size(169, 169);
                 recipeTile.Margin = new Padding(3);
                 recipeTile.Padding = new Padding(0);
 
-                recipeTile.BackColor = Color.Ivory;
+                recipeTile.BackColor = System.Drawing.Color.Ivory;
                 recipeTile.FlatStyle = FlatStyle.Flat;
 
-                recipeTile.FlatAppearance.BorderColor = Color.Coral;
-                recipeTile.ForeColor = Color.Coral;
+                recipeTile.FlatAppearance.BorderColor = System.Drawing.Color.Coral;
+                recipeTile.ForeColor = System.Drawing.Color.Coral;
                 recipeTile.Font = new Font("Verdana", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
                 recipeTile.FlatAppearance.BorderSize = 1;
                 recipeTile.Cursor = Cursors.Hand;
@@ -279,13 +296,17 @@ namespace SCS_client
                 recipeTile.Text = $"{recipeData.Title}\n{recipeData.CookingTime}";
 
 
-                recipeTile.BackgroundImage = recipeData.RecipeImage;
+                if (recipeData.RecipeImage != null)
+                {
+                    recipeTile.BackgroundImage = System.Drawing.Image.FromStream(ToStream(recipeData.RecipeImage));
+                }
+
                 recipeTile.BackgroundImageLayout = ImageLayout.None;
 
                 recipeTile.TextAlign = ContentAlignment.BottomCenter;
 
-                recipeTile.FlatAppearance.MouseDownBackColor = Color.Ivory;
-                recipeTile.FlatAppearance.MouseOverBackColor = Color.Ivory;
+                recipeTile.FlatAppearance.MouseDownBackColor = System.Drawing.Color.Ivory;
+                recipeTile.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Ivory;
                 recipeTile.TabStop = false;
 
                 //recipeTile.GotFocus += (s, e) => { flowLayoutPanel1.Focus(); };
@@ -299,7 +320,7 @@ namespace SCS_client
                     if (data != null && data.IsHearted)
                     {
                         using (Font iconFont = new Font("Segoe UI Symbol", 12F, FontStyle.Bold))
-                        using (SolidBrush heartBrush = new SolidBrush(Color.Coral))
+                        using (SolidBrush heartBrush = new SolidBrush(System.Drawing.Color.Coral))
                         {
                             e.Graphics.DrawString("❤", iconFont, heartBrush, btn.Width - 25, -3);
                         }
@@ -312,6 +333,7 @@ namespace SCS_client
             }
         }
 
+        // handles selecting the recipe
         private void Recipe_Click(object sender, EventArgs e)
         {
             Button clickedTile = sender as Button;
@@ -322,6 +344,7 @@ namespace SCS_client
             }
         }
 
+        // handles liking selected recipe
         private void LikeButton_Click(object sender, EventArgs e)
         {
             if (currentlySelectedRecipe != null && currentlySelectedRecipe.Tag is Recipe selectedRecipe)

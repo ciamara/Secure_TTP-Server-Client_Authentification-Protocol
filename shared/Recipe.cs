@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 
-using System.Drawing;
+using SixLabors.ImageSharp;
 
 namespace SCS_client
 {
