@@ -37,7 +37,7 @@ namespace server
             Recipe newRecipe = new Recipe("Cinnamon Rolls", "4h", false, Image.Load("../../../../images/crolls.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Sweet & Sour Chicken", "40min", false, Image.Load("../../../../images/sweetnsour.jpg"));
+            newRecipe = new Recipe("SweetSour Chicken", "40min", false, Image.Load("../../../../images/sweetnsour.jpg"));
             recipes.Add(newRecipe);
 
             newRecipe = new Recipe("Pizza", "1.5h", false, Image.Load("../../../../images/pizza.jpg"));
@@ -52,7 +52,7 @@ namespace server
             newRecipe = new Recipe("Butter Chicken", "1h", false, Image.Load("../../../../images/butterchicken.jpg"));
             recipes.Add(newRecipe);
 
-            newRecipe = new Recipe("Chocolate Chip Cookies", "30min", false, Image.Load("../../../../images/chocochip.jpg"));
+            newRecipe = new Recipe("Chocochip Cookies", "30min", false, Image.Load("../../../../images/chocochip.jpg"));
             recipes.Add(newRecipe);
 
             newRecipe = new Recipe("Baked Potatos", "30min", false, Image.Load("../../../../images/bakedpotatos.jpg"));

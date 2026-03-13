@@ -300,7 +300,13 @@ namespace SCS_client
         // function that converts the received list of recipes from server into tiles that can be displayed in the UI
         private void GenerateRecipeTiles(List<Recipe> recipes)
         {
-            Log("generate recipe tiles");
+
+            if (flowLayoutPanel1.InvokeRequired)
+            {
+                flowLayoutPanel1.Invoke(new Action<List<Recipe>>(GenerateRecipeTiles), recipes);
+                return;
+            }
+
             flowLayoutPanel1.Controls.Clear();
 
             foreach (Recipe recipeData in recipes)
@@ -392,7 +398,7 @@ namespace SCS_client
                     selectedRecipe.IsHearted = false;
                     heartedRecipes.Remove(selectedRecipe);
                     GenerateRecipeTiles(heartedRecipes);
-
+                    navPanel.Top = LikedRecipesBtn.Top;
                     //currentlySelectedRecipe.Invalidate();
                     Log($"Unhearted: {selectedRecipe.Title}");
                 }

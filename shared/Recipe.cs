@@ -1,5 +1,6 @@
 ﻿using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.Formats.Jpeg;
+using SixLabors.ImageSharp.Processing;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -68,6 +69,14 @@ namespace SCS_Shared
                 using (MemoryStream ms = new MemoryStream(imageBytes))
                 {
                     RecipeImage = Image.Load(ms);
+
+                    RecipeImage.Mutate(x => x
+                        .AutoOrient()
+                        .Resize(new ResizeOptions
+                        {
+                            Size = new SixLabors.ImageSharp.Size(169, 121),
+                            Mode = ResizeMode.Crop
+                        }));
                 }
             }
             catch (Exception ex)
