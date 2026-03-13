@@ -80,3 +80,8 @@ public record SessionKeyDistribution(
     string AesIv,                               // Initializing Vector required for AES algorithm
     string Status                               // A message like "Handshake_Success"
     ) : BaseMessage("SessionKeyDistribution");
+
+
+public record Recipes(
+    List<Recipe> recipes
+    ) : BaseMessage("Recipes");

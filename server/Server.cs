@@ -6,7 +6,7 @@ using System.Text;
 using System.Text.Json;
 using SixLabors.ImageSharp;
 
-using SCS_client;
+//using SCS_client;
 
 namespace server
 {
@@ -132,6 +132,11 @@ namespace server
                                             var serverAuthRequest = new ServerAuthRequest(encryptedIDBase64, certificateBase64, encryptedClientId);
                                             string jsonToSend2 = JsonSerializer.Serialize(serverAuthRequest);
                                             await NetworkHelper.SendMessageAsync(Config.TtpIP, Config.TtpPort, jsonToSend2);
+
+
+                                            var recipesToSend = new Recipes(recipes);
+                                            string jsonToSend3 = JsonSerializer.Serialize(recipesToSend);
+                                            await NetworkHelper.SendMessageAsync(Config.ClientIP, Config.ServerPort, jsonToSend3);
                                             break;
                                         default:
                                             Log($"[ERROR] Unknown Request \"{requestedService}\"");
