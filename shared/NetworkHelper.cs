@@ -16,17 +16,23 @@ public static class NetworkHelper
                 {
                     byte[] dataToSend = Encoding.UTF8.GetBytes(message);
                     await stream.WriteAsync(dataToSend, 0, dataToSend.Length);
-                    Console.WriteLine($"Sent to {ip}:{port}] '{message}'");
+                    Log($"Sent to {ip}:{port} - '{message}'");
                 }
             }
         }
         catch (SocketException ex) when (ex.SocketErrorCode == SocketError.ConnectionRefused)
         {
-            Console.WriteLine($"Waiting for {ip}:{port} to connect...");
+            Log($"Waiting for {ip}:{port} to connect...");
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error can't connect with {ip}:{port} - {ex.Message}");
+            Log($"Error can't connect with {ip}:{port} - {ex.Message}");
         }
+    }
+
+    // logging with date & time
+    private static void Log(string message)
+    {
+        Console.WriteLine($"[{DateTime.Now}] {message}.");
     }
 }

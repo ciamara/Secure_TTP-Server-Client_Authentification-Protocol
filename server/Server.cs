@@ -4,6 +4,9 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using SixLabors.ImageSharp;
+
+//using SCS_client;
 
 namespace server
 {
@@ -12,23 +15,69 @@ namespace server
         private RSA ServerRsa;
         private string PublicRsaKey;
 
+        private List<Recipe> recipes = new List<Recipe>();
+
 
         private string TTPPublicKeyBase64 = "";
-
-        string encryptedIDBase64;
-
+        private string encryptedIDBase64;
         private string certificateBase64;
+
+        private byte[] sessionKeyAes;
+        private byte[] sessionIvAes;
 
         public Server()
         {
-
+            GenerateRecipes();
         }
 
+
+        // function that generates 12 recipes and adds them to the list so its ready to send to client
+        public void GenerateRecipes()
+        {
+            Recipe newRecipe = new Recipe("Cinnamon Rolls", "4h", false, Image.Load("../../../../images/crolls.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("SweetSour Chicken", "40min", false, Image.Load("../../../../images/sweetnsour.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Pizza", "1.5h", false, Image.Load("../../../../images/pizza.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Tiramisu", "40min", false, Image.Load("../../../../images/tiramisu.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Carbonara", "30min", false, Image.Load("../../../../images/carbonara.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Butter Chicken", "1h", false, Image.Load("../../../../images/butterchicken.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Chocochip Cookies", "30min", false, Image.Load("../../../../images/chocochip.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Baked Potatos", "30min", false, Image.Load("../../../../images/bakedpotatos.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Pitas", "50min", false, Image.Load("../../../../images/pitas.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Crepes Suzette", "30min", false, Image.Load("../../../../images/crepes.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Raspberry Brownies", "40min", false, Image.Load("../../../../images/brownies.jpg"));
+            recipes.Add(newRecipe);
+
+            newRecipe = new Recipe("Apple Pie", "50min", false, Image.Load("../../../../images/pie.jpg"));
+            recipes.Add(newRecipe);
+        }
+
+        // starting listener
         public async Task StartAsync()
         {
             await StartListener(Config.ServerPort);
         }
 
+        // listener to handle receiving messages from ttp and client
         async Task StartListener(int port)
         {
             try
@@ -91,8 +140,22 @@ namespace server
 
                                     break;
                                 case "SessionKeyDistribution":
-                                    Log("it works yipeeeee :3");
+                                    var ses = JsonSerializer.Deserialize<SessionKeyDistribution>(receivedJson);
+
+                                    sessionKeyAes = DecryptAesKey(ses.EncryptedAesKey);
+                                    sessionIvAes = Convert.FromBase64String(ses.AesIv);
                                     break;
+
+                                case "RecipesRequest":
+
+                                    string recipesListString = JsonSerializer.Serialize(recipes);
+                                    string encryptedRecipesList = EncryptStringWithAes(recipesListString, sessionKeyAes, sessionIvAes);
+                                    var encryptedRecipesToSend = new RecipesResponse(encryptedRecipesList);
+
+                                    string jsonToSend3 = JsonSerializer.Serialize(encryptedRecipesToSend);
+                                    await NetworkHelper.SendMessageAsync(Config.ClientIP, Config.ServerPort, jsonToSend3);
+                                    break;
+
                             }
                         }
                     }
@@ -100,7 +163,7 @@ namespace server
             }
             catch (Exception ex)
             {
-                Log($"Error listener failed at port {port}: {ex.Message}");
+                Log($"[ERROR] Listener failed at port {port}: {ex.Message}");
             }
         }
 
@@ -109,7 +172,7 @@ namespace server
         {
             if (string.IsNullOrEmpty(TTPPublicKeyBase64))
             {
-                Log("Error: TTP Public Key not available yet.");
+                Log("[ERROR] TTP Public Key not available yet.");
                 return;
             }
 
@@ -141,7 +204,7 @@ namespace server
             }
             catch (Exception ex)
             {
-                Log($"Encryption error: {ex.Message}");
+                Log($"[ERROR] Encryption error: {ex.Message}");
             }
         }
 
@@ -160,7 +223,48 @@ namespace server
             }
             catch (Exception ex)
             {
-                Log($"Error generating RSA keys: {ex.Message}");
+                Log($"[ERROR] Error generating RSA keys: {ex.Message}");
+            }
+        }
+
+        // function for decrypting the aes key, returns decrypted bytes
+        public byte[] DecryptAesKey(string encryptedKeyBase64)
+        {
+            try
+            {
+                byte[] encryptedBytes = Convert.FromBase64String(encryptedKeyBase64);
+
+                byte[] decryptedBytes = ServerRsa.Decrypt(encryptedBytes, RSAEncryptionPadding.OaepSHA256);
+
+                Log("Successfully decrypted AES Session Key");
+                return decryptedBytes;
+            }
+            catch (Exception ex)
+            {
+                Log($"[ERROR] General error during decryption: {ex.Message}");
+                return null;
+            }
+        }
+
+        // function for encrypting with aes key, returns encrypted Base64 string
+        public string EncryptStringWithAes(string plainText, byte[] key, byte[] iv)
+        {
+            using (Aes aesAlg = Aes.Create())
+            { 
+                aesAlg.Key = key;
+                aesAlg.IV = iv;
+
+                ICryptoTransform encryptor = aesAlg.CreateEncryptor(aesAlg.Key, aesAlg.IV);
+
+                using (MemoryStream msEncrypt = new MemoryStream())
+                {
+                    using (CryptoStream csEncrypt = new CryptoStream(msEncrypt, encryptor, CryptoStreamMode.Write))
+                    using (StreamWriter swEncrypt = new StreamWriter(csEncrypt))
+                    {
+                        swEncrypt.Write(plainText);
+                    }
+                    return Convert.ToBase64String(msEncrypt.ToArray());
+                }
             }
         }
 
