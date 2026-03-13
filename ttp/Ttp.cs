@@ -151,22 +151,23 @@ namespace ttp
                                             }
 
                                             Log("AES-256 Session Key and IV generated.");
+                                            string aesIvString = Convert.ToBase64String(aesIv);
 
                                             // Sending Encrypted AES Key and IV to Server
                                             string serverEncryptedAesKey = EncryptWithPublicKey(aesKey, publicRsaServer);
-                                            string serverEncryptedAesIv = EncryptWithPublicKey(aesIv, publicRsaServer);
+                                            //string serverEncryptedAesIv = EncryptWithPublicKey(aesIv, publicRsaServer);
 
-                                            var serverSessionKeyMsg = new SessionKeyDistribution(serverEncryptedAesKey, serverEncryptedAesIv, "Handshake Success");
+                                            var serverSessionKeyMsg = new SessionKeyDistribution(serverEncryptedAesKey, aesIvString, "Handshake Success");
                                             string jsonToSend4 = JsonSerializer.Serialize(serverSessionKeyMsg);
                                             await NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend4);
                                             Log("Session key distributed to Server");
 
 
                                             // Sending Encrypted AES Key and IV to Client
-                                            string clientEncryptedAesKey = EncryptWithPublicKey(aesKey, publicRsaServer);
-                                            string clientEncryptedAesIv = EncryptWithPublicKey(aesIv, publicRsaServer);
+                                            string clientEncryptedAesKey = EncryptWithPublicKey(aesKey, publicRsaClient);
+                                            //string clientEncryptedAesIv = EncryptWithPublicKey(aesIv, publicRsaClient);
 
-                                            var clientSessionKeyMsg = new SessionKeyDistribution(clientEncryptedAesKey, clientEncryptedAesIv, "Handshake Success");
+                                            var clientSessionKeyMsg = new SessionKeyDistribution(clientEncryptedAesKey, aesIvString, "Handshake Success");
                                             string jsonToSend5 = JsonSerializer.Serialize(clientSessionKeyMsg);
                                             await NetworkHelper.SendMessageAsync(Config.ClientIP, Config.TtpPort, jsonToSend5);
                                             Log("Session key distributed to Client");
