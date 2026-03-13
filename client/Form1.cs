@@ -46,7 +46,12 @@ namespace SCS_client
             Task.Run(() => StartListener(Config.ServerPort, "Server"));
         }
 
-        // listeners for messages from server/ttp
+        /// <summary>
+        /// listeners for messages from server/ttp
+        /// </summary>
+        /// <param name="port"></param>
+        /// <param name="sender"></param>
+        /// <returns></returns>
         private async Task StartListener(int port, string sender)
         {
             try
@@ -107,7 +112,7 @@ namespace SCS_client
                                     sessionKeyAes = DecryptAesKey(ses.EncryptedAesKey);
                                     sessionIvAes = Convert.FromBase64String(ses.AesIv);
 
-                                    // recipes list request
+                                    /// recipes list request
                                     var recipesRequest = new RecipesRequest();
                                     string jsonToSend3 = JsonSerializer.Serialize(recipesRequest);
                                     NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend3);
@@ -138,7 +143,9 @@ namespace SCS_client
             }
         }
 
-        // generating and encrypting client ID
+        /// <summary>
+        /// generating and encrypting client ID
+        /// </summary>
         public void GenerateAndEncryptID()
         {
             if (string.IsNullOrEmpty(TTPPublicKeyBase64))
@@ -149,7 +156,7 @@ namespace SCS_client
 
             try
             {
-                // generating ID using SHA256
+                /// generating ID using SHA256
                 string rawIdSource = Environment.MachineName + username;
                 byte[] hashBytes;
                 using (SHA256 sha256 = SHA256.Create())
@@ -159,12 +166,12 @@ namespace SCS_client
                 string clientID = BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
                 Log($"Generated Secure ID: {clientID}");
 
-                // setting up rsa with ttp's public key
+                /// setting up rsa with ttp's public key
                 using (RSA ttpRsa = RSA.Create())
                 {
                     ttpRsa.ImportSubjectPublicKeyInfo(Convert.FromBase64String(TTPPublicKeyBase64), out _);
 
-                    // encrypting ID with ttp public key
+                    /// encrypting ID with ttp public key
                     byte[] idBytes = Encoding.UTF8.GetBytes(clientID);
                     byte[] encryptedId = ttpRsa.Encrypt(idBytes, RSAEncryptionPadding.OaepSHA256);
 
@@ -179,12 +186,14 @@ namespace SCS_client
             }
         }
 
-        // generating RSA key pair
+        /// <summary>
+        /// generating RSA key pair
+        /// </summary>
         public void GenerateRSAKeys()
         {
             try
             {
-                // 4096-bit 
+                /// 4096-bit 
                 UserRsa = RSA.Create(4096);
 
                 byte[] publicKeyBytes = UserRsa.ExportSubjectPublicKeyInfo();
@@ -198,7 +207,10 @@ namespace SCS_client
             }
         }
 
-        // indicator of chosen page (liked/all recipes)
+        /// <summary>
+        /// indicator of chosen page (liked/all recipes)
+        /// </summary>
+        /// <param name="btn"></param>
         private void MoveIndicator(Control btn)
         {
             navPanel.Top = btn.Top;
@@ -217,7 +229,11 @@ namespace SCS_client
             MoveIndicator((Control)sender);
         }
 
-        // starts the registration to the ttp
+        /// <summary>
+        /// starts the registration to the ttp
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void LoginBtn_Click(object sender, EventArgs e)
         {
             Log("Initiating login & registration to the ttp.");
@@ -232,7 +248,10 @@ namespace SCS_client
 
         }
 
-        // updating padlock icon ( if authenticated successfully)
+        /// <summary>
+        /// updating padlock icon ( if authenticated successfully)
+        /// </summary>
+        /// <param name="isAuthenticated"></param>
         private void UpdateAuthStatus(bool isAuthenticated)
         {
             if (isAuthenticated)
@@ -245,7 +264,10 @@ namespace SCS_client
             }
         }
 
-        // logging in the application main window
+        /// <summary>
+        /// logging in the application main window
+        /// </summary>
+        /// <param name="message"></param>
         private void Log(string message)
         {
             if (LogBox.InvokeRequired)
@@ -257,35 +279,27 @@ namespace SCS_client
             LogBox.AppendText($"[{DateTime.Now:HH:mm:ss}] {message}{Environment.NewLine}");
         }
 
-        // handles the recipe request
+        /// <summary>
+        /// handles the recipe request
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void ServiceRequestBtn_Click(object sender, EventArgs e)
         {
             var serviceRequest = new ServiceRequest(encryptedIDBase64, "Recipes");
             string jsonToSend = JsonSerializer.Serialize(serviceRequest);
 
-            //// initiaing service request
+            /// initiaing service request
             NetworkHelper.SendMessageAsync(Config.ServerIP, Config.ServerPort, jsonToSend);
 
-            //LoadRecipesTest();
-            //GenerateRecipeTiles(currentRecipes);
         }
 
-        //private void LoadRecipesTest()
-        //{
-        //    currentRecipes = new List<Recipe>();
-        //    Random rnd = new Random();
 
-        //    for (int i = 1; i <= 4; i++)
-        //    {
-        //        Recipe newRecipe = new Recipe($"Recipe {i}", $"{rnd.Next(15, 60)} mins", false);
-
-        //        //newRecipe.RecipeImage = Image.FromFile($@"C:\Users\kotel\OneDrive\Pulpit\SCS\i{i}.jpg");
-
-        //        currentRecipes.Add(newRecipe);
-        //    }
-        //}
-
-        // function converting sixlabors.imagesharp into memory stream
+        /// <summary>
+        /// function converting sixlabors.imagesharp into memory stream
+        /// </summary>
+        /// <param name="image"></param>
+        /// <returns></returns>
         public static MemoryStream ToStream(SixLabors.ImageSharp.Image image)
         {
                 var memoryStream = new MemoryStream();
@@ -297,7 +311,10 @@ namespace SCS_client
                 return memoryStream;
         }
 
-        // function that converts the received list of recipes from server into tiles that can be displayed in the UI
+        /// <summary>
+        /// function that converts the received list of recipes from server into tiles that can be displayed in the UI
+        /// </summary>
+        /// <param name="recipes"></param>
         private void GenerateRecipeTiles(List<Recipe> recipes)
         {
 
@@ -343,8 +360,6 @@ namespace SCS_client
                 recipeTile.FlatAppearance.MouseOverBackColor = System.Drawing.Color.Ivory;
                 recipeTile.TabStop = false;
 
-                //recipeTile.GotFocus += (s, e) => { flowLayoutPanel1.Focus(); };
-
 
                 recipeTile.Paint += (sender, e) =>
                 {
@@ -367,7 +382,11 @@ namespace SCS_client
             }
         }
 
-        // handles selecting the recipe
+        /// <summary>
+        /// handles selecting the recipe
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void Recipe_Click(object sender, EventArgs e)
         {
             Button clickedTile = sender as Button;
@@ -378,7 +397,11 @@ namespace SCS_client
             }
         }
 
-        // handles liking selected recipe
+        /// <summary>
+        /// handles liking selected recipe
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
         private void LikeButton_Click(object sender, EventArgs e)
         {
             if (currentlySelectedRecipe != null && currentlySelectedRecipe.Tag is Recipe selectedRecipe)
@@ -399,7 +422,6 @@ namespace SCS_client
                     heartedRecipes.Remove(selectedRecipe);
                     GenerateRecipeTiles(heartedRecipes);
                     navPanel.Top = LikedRecipesBtn.Top;
-                    //currentlySelectedRecipe.Invalidate();
                     Log($"Unhearted: {selectedRecipe.Title}");
                 }
             }
@@ -409,7 +431,11 @@ namespace SCS_client
             }
         }
 
-        // function for decrypting the aes key, returns decrypted bytes
+        /// <summary>
+        /// function for decrypting the aes key, returns decrypted bytes
+        /// </summary>
+        /// <param name="encryptedKeyBase64"></param>
+        /// <returns></returns>
         public byte[] DecryptAesKey(string encryptedKeyBase64)
         {
             try
@@ -428,7 +454,13 @@ namespace SCS_client
             }
         }
 
-        // Funkcja deszyfrująca tekst za pomocą AES (dla Klienta)
+        /// <summary>
+        /// function decrypting string using AES (client)
+        /// </summary>
+        /// <param name="cipherTextBase64"></param>
+        /// <param name="key"></param>
+        /// <param name="iv"></param>
+        /// <returns></returns>
         public string DecryptStringWithAes(string cipherTextBase64, byte[] key, byte[] iv)
         {
             try

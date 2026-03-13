@@ -43,7 +43,11 @@ namespace SCS_Shared
             this.ImageBase64 = ConvertImageToBase64(image);
         }
 
-        // function converting image into string
+        /// <summary>
+        /// function converting image into string
+        /// </summary>
+        /// <param name="image"></param>
+        /// <returns></returns>
         private string ConvertImageToBase64(Image image)
         {
             if (image == null) return null;
@@ -57,7 +61,9 @@ namespace SCS_Shared
             }
         }
 
-        // function restoring the image from string
+        /// <summary>
+        /// function restoring the image from string
+        /// </summary>
         public void RestoreImageFromString()
         {
             if (string.IsNullOrEmpty(ImageBase64)) return;

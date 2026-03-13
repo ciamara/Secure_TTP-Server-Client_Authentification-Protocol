@@ -32,7 +32,11 @@ namespace ttp
             await StartListener(Config.TtpPort);
         }
 
-        // listener to receive messages from server and client
+        /// <summary>
+        /// listener to receive messages from server and client
+        /// </summary>
+        /// <param name="port"></param>
+        /// <returns></returns>
         async Task StartListener(int port)
         {
             try
@@ -59,10 +63,10 @@ namespace ttp
 
                             switch (baseMsg.MessageType)
                             {
-                                // client initiated login
+                                /// client initiated login
                                 case "TtpPublicKeyRequest":
-                                    // initiate ttp registration
-                                    // generating and sending public key to server and client
+                                    /// initiate ttp registration
+                                    /// generating and sending public key to server and client
                                     GeneratePublicKey();
                                     var ttpPublicKey = new TtpPublicKeyResponse(TtpPublicKey: TTPPublicKeyBase64);
                                     string jsonToSend = JsonSerializer.Serialize(ttpPublicKey);
@@ -153,9 +157,8 @@ namespace ttp
                                             Log("AES-256 Session Key and IV generated.");
                                             string aesIvString = Convert.ToBase64String(aesIv);
 
-                                            // Sending Encrypted AES Key and IV to Server
+                                            /// Sending Encrypted AES Key and IV to Server
                                             string serverEncryptedAesKey = EncryptWithPublicKey(aesKey, publicRsaServer);
-                                            //string serverEncryptedAesIv = EncryptWithPublicKey(aesIv, publicRsaServer);
 
                                             var serverSessionKeyMsg = new SessionKeyDistribution(serverEncryptedAesKey, aesIvString, "Handshake Success");
                                             string jsonToSend4 = JsonSerializer.Serialize(serverSessionKeyMsg);
@@ -163,9 +166,8 @@ namespace ttp
                                             Log("Session key distributed to Server");
 
 
-                                            // Sending Encrypted AES Key and IV to Client
+                                            /// Sending Encrypted AES Key and IV to Client
                                             string clientEncryptedAesKey = EncryptWithPublicKey(aesKey, publicRsaClient);
-                                            //string clientEncryptedAesIv = EncryptWithPublicKey(aesIv, publicRsaClient);
 
                                             var clientSessionKeyMsg = new SessionKeyDistribution(clientEncryptedAesKey, aesIvString, "Handshake Success");
                                             string jsonToSend5 = JsonSerializer.Serialize(clientSessionKeyMsg);
@@ -189,12 +191,14 @@ namespace ttp
             }
         }
 
-        // generating rsa keys to send public key to client and server
+        /// <summary>
+        /// generating rsa keys to send public key to client and server
+        /// </summary>
         void GeneratePublicKey()
         {
             try
             {
-                // 4096 bit
+                /// 4096 bit
                 TTPRsa = RSA.Create(4096);
 
                 byte[] publicKeyBytes = TTPRsa.ExportSubjectPublicKeyInfo();
@@ -209,7 +213,10 @@ namespace ttp
             }
         }
 
-        // logging with date & time
+        /// <summary>
+        /// logging with date 
+        /// </summary>
+        /// <param name="message"></param>& time
         void Log(string message)
         {
             Console.WriteLine($"[{DateTime.Now}] {message}.");
@@ -219,14 +226,14 @@ namespace ttp
         {
             try
             {
-                // importing rsa key
+                /// importing rsa key
                 using (RSA rsa = RSA.Create())
                 {
                     byte[] publicKeyBytes = Convert.FromBase64String(publicKeyBase64);
                     rsa.ImportSubjectPublicKeyInfo(publicKeyBytes, out _);
 
-                    // creating a certificate request
-                   // Distinguish the certificate using the hashed ID generated earlier 
+                    /// creating a certificate request
+                   /// Distinguish the certificate using the hashed ID generated earlier 
                     var subjectName = new X500DistinguishedName($"CN={ID}");
                     var request = new CertificateRequest(
                         subjectName,
@@ -234,12 +241,12 @@ namespace ttp
                         HashAlgorithmName.SHA256,
                         RSASignaturePadding.Pkcs1);
 
-                    // signing the certificate using ttp private key 
-                    // + validity period
+                    /// signing the certificate using ttp private key 
+                    /// + validity period
                     DateTimeOffset start = DateTimeOffset.UtcNow;
                     DateTimeOffset end = start.AddDays(1);
 
-                    // serial number
+                    /// serial number
                     byte[] serialNumber = new byte[8];
                     RandomNumberGenerator.Fill(serialNumber);
 
@@ -267,13 +274,13 @@ namespace ttp
         {
             try
             {
-                // to bytes
+                /// to bytes
                 byte[] encryptedBytes = Convert.FromBase64String(encryptedID);
 
-                // decrypting using ttp's private key
+                /// decrypting using ttp's private key
                 byte[] decryptedBytes = TTPRsa.Decrypt(encryptedBytes, RSAEncryptionPadding.OaepSHA256);
 
-                // convert bytes back to the UTF8 string (the hashed ID)
+                /// convert bytes back to the UTF8 string (the hashed ID)
                 string decryptedID = Encoding.UTF8.GetString(decryptedBytes);
 
                 Log($"Successfully decrypted ID: {decryptedID}");
@@ -324,7 +331,12 @@ namespace ttp
             }
         }
 
-        // A function for encrypting with ttps public key
+        /// <summary>
+        /// A function for encrypting with ttps public key
+        /// </summary>
+        /// <param name="dataToEncrypt"></param>
+        /// <param name="publicKeyBase64"></param>
+        /// <returns></returns>
         public string EncryptWithPublicKey(byte[] dataToEncrypt, string publicKeyBase64)
         {
             try

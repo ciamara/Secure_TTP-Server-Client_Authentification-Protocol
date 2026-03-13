@@ -31,7 +31,9 @@ namespace server
         }
 
 
-        // function that generates 12 recipes and adds them to the list so its ready to send to client
+        /// <summary>
+        /// function that generates 12 recipes and adds them to the list so its ready to send to client
+        /// </summary>
         public void GenerateRecipes()
         {
             Recipe newRecipe = new Recipe("Cinnamon Rolls", "4h", false, Image.Load("../../../../images/crolls.jpg"));
@@ -71,13 +73,20 @@ namespace server
             recipes.Add(newRecipe);
         }
 
-        // starting listener
+        /// <summary>
+        /// starting listener
+        /// </summary>
+        /// <returns></returns>
         public async Task StartAsync()
         {
             await StartListener(Config.ServerPort);
         }
 
-        // listener to handle receiving messages from ttp and client
+        /// <summary>
+        /// listener to handle receiving messages from ttp and client
+        /// </summary>
+        /// <param name="port"></param>
+        /// <returns></returns>
         async Task StartListener(int port)
         {
             try
@@ -167,7 +176,9 @@ namespace server
             }
         }
 
-        // generating and encrypting server ID
+        /// <summary>
+        /// generating and encrypting server ID
+        /// </summary>
         void GenerateAndEncryptID()
         {
             if (string.IsNullOrEmpty(TTPPublicKeyBase64))
@@ -178,7 +189,7 @@ namespace server
 
             try
             {
-                // generating ID using SHA256
+                /// generating ID using SHA256
                 string rawIdSource = Environment.MachineName + "RecipeServer";
                 byte[] hashBytes;
                 using (SHA256 sha256 = SHA256.Create())
@@ -188,12 +199,12 @@ namespace server
                 string serverID = BitConverter.ToString(hashBytes).Replace("-", "").ToLower();
                 Log($"Generated Secure ID: {serverID}");
 
-                // setting up rsa with ttp's public key
+                /// setting up rsa with ttp's public key
                 using (RSA ttpRsa = RSA.Create())
                 {
                     ttpRsa.ImportSubjectPublicKeyInfo(Convert.FromBase64String(TTPPublicKeyBase64), out _);
 
-                    // encrypting ID with ttp public key
+                    /// encrypting ID with ttp public key
                     byte[] idBytes = Encoding.UTF8.GetBytes(serverID);
                     byte[] encryptedId = ttpRsa.Encrypt(idBytes, RSAEncryptionPadding.OaepSHA256);
 
@@ -208,12 +219,14 @@ namespace server
             }
         }
 
-        // generating RSA key pair
+        /// <summary>
+        /// generating RSA key pair
+        /// </summary>
         void GenerateRSAKeys()
         {
             try
             {
-                // 4096-bit 
+                /// 4096-bit 
                 ServerRsa = RSA.Create(4096);
 
                 byte[] publicKeyBytes = ServerRsa.ExportSubjectPublicKeyInfo();
@@ -227,7 +240,11 @@ namespace server
             }
         }
 
-        // function for decrypting the aes key, returns decrypted bytes
+        /// <summary>
+        /// function for decrypting the aes key, returns decrypted bytes
+        /// </summary>
+        /// <param name="encryptedKeyBase64"></param>
+        /// <returns></returns>
         public byte[] DecryptAesKey(string encryptedKeyBase64)
         {
             try
@@ -246,7 +263,13 @@ namespace server
             }
         }
 
-        // function for encrypting with aes key, returns encrypted Base64 string
+        /// <summary>
+        /// function for encrypting with aes key, returns encrypted Base64 string
+        /// </summary>
+        /// <param name="plainText"></param>
+        /// <param name="key"></param>
+        /// <param name="iv"></param>
+        /// <returns></returns>
         public string EncryptStringWithAes(string plainText, byte[] key, byte[] iv)
         {
             using (Aes aesAlg = Aes.Create())
@@ -268,7 +291,10 @@ namespace server
             }
         }
 
-        // logging with date & time
+        /// <summary>
+        /// logging with date 
+        /// </summary>
+        /// <param name="message"></param>& time
         void Log(string message)
         {
             Console.WriteLine($"[{DateTime.Now}] {message}.");

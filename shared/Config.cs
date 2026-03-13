@@ -1,5 +1,8 @@
 ﻿namespace SCS_Shared;
 
+/// <summary>
+/// configuration of ip's and ports 
+/// </summary>
 public static class Config
 {
     public const string ClientIP = "192.168.56.1";

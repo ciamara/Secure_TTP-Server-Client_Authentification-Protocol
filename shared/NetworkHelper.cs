@@ -5,6 +5,13 @@ namespace SCS_Shared;
 
 public static class NetworkHelper
 {
+    /// <summary>
+    /// shared function for sending messages between client/server/ttp
+    /// </summary>
+    /// <param name="ip"></param>
+    /// <param name="port"></param>
+    /// <param name="message"></param>
+    /// <returns></returns>
     public static async Task SendMessageAsync(string ip, int port, string message)
     {
         try
@@ -30,7 +37,10 @@ public static class NetworkHelper
         }
     }
 
-    // logging with date & time
+    /// <summary>
+    /// logging with date 
+    /// </summary>
+    /// <param name="message"></param>& time
     private static void Log(string message)
     {
         Console.WriteLine($"[{DateTime.Now}] {message}.");
